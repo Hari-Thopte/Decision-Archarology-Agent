@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Decision Archaeology Agent — Amazon Neptune Serverless Knowledge Graph Cluster with Least-Privilege IAM Roles
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC ID where Amazon Neptune Serverless and AgentCore VPC connector reside
+  SubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnet IDs (at least two AZs) for the Neptune DBSubnetGroup
+  ClientSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security Group ID of the Bedrock AgentCore Runtime / MCP Server container allowed to query port 8182
+
+Resources:
+  NeptuneSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTPS 8182 openCypher/Gremlin access strictly from ClientSecurityGroupId
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8182
+          ToPort: 8182
+          SourceSecurityGroupId: !Ref ClientSecurityGroupId
+
+  NeptuneSubnetGroup:
+    Type: AWS::Neptune::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Decision Archaeology Neptune Private Subnets
+      SubnetIds: !Ref SubnetIds
+
+  DecisionArchaeologyNeptuneCluster:
+    Type: AWS::Neptune::DBCluster
+    Properties:
+      EngineVersion: '1.4.8.0'
+      DBSubnetGroupName: !Ref NeptuneSubnetGroup
+      VpcSecurityGroupIds:
+        - !Ref NeptuneSecurityGroup
+      IamAuthEnabled: true
+      StorageEncrypted: true
+      ServerlessScalingConfiguration:
+        MinCapacity: 1.0
+        MaxCapacity: 8.0
+
+  DecisionArchaeologyNeptuneInstance:
+    Type: AWS::Neptune::DBInstance
+    Properties:
+      DBClusterIdentifier: !Ref DecisionArchaeologyNeptuneCluster
+      DBInstanceClass: db.serverless
+
+  # ── LEAST-PRIVILEGE NEPTUNE IAM ROLES (IAM Auth Enabled) ──
+  NeptuneReadOnlyExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: DecisionArchaeologyNeptuneReadOnlyRole
+      Description: Read-only query execution role for forensic audits and query_knowledge_graph
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - bedrock.amazonaws.com
+                - ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: NeptuneReadOnlyQueryPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - neptune-db:connect
+                  - neptune-db:ReadDataViaQuery
+                Resource:
+                  - !Sub "arn:aws:neptune-db:${AWS::Region}:${AWS::AccountId}:${DecisionArchaeologyNeptuneCluster}/*"
+
+  NeptuneWriteExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: DecisionArchaeologyNeptuneWriteRole
+      Description: Authorized write execution role for record_decision_artifact
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - bedrock.amazonaws.com
+                - ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: NeptuneWriteQueryPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - neptune-db:connect
+                  - neptune-db:ReadDataViaQuery
+                  - neptune-db:WriteDataViaQuery
+                Resource:
+                  - !Sub "arn:aws:neptune-db:${AWS::Region}:${AWS::AccountId}:${DecisionArchaeologyNeptuneCluster}/*"
+
+Outputs:
+  NeptuneEndpoint:
+    Description: Amazon Neptune Serverless Cluster Writer Endpoint
+    Value: !GetAtt DecisionArchaeologyNeptuneCluster.Endpoint
+  NeptunePort:
+    Value: !GetAtt DecisionArchaeologyNeptuneCluster.Port
+  NeptuneReadOnlyRoleArn:
+    Description: IAM Role ARN for read-only forensic queries (connect + ReadDataViaQuery)
+    Value: !GetAtt NeptuneReadOnlyExecutionRole.Arn
+  NeptuneWriteRoleArn:
+    Description: IAM Role ARN for decision recording (connect + ReadDataViaQuery + WriteDataViaQuery)
+    Value: !GetAtt NeptuneWriteExecutionRole.Arn

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decision Archaeology Agent — Traceable AI with Amazon Bedrock AgentCore, Neptune &amp; Alexa+</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            display: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              50: '#ffffff',
+              100: '#f7fcfb',
+              200: '#eef7f6',
+              300: '#d3e8e7',
+              400: '#9dbcbc',
+              500: '#5d8284',
+              600: '#3d6567',
+              700: '#234c4f',
+              800: '#143d40',
+              900: '#0e3a3d',
+              950: '#072628'
+            },
+            amber: {
+              200: '#ffded7',
+              300: '#ffb0a0',
+              400: '#ff7a60',
+              500: '#ff5a3c',
+              600: '#e04529',
+              950: '#2b0b05'
+            },
+            emerald: {
+              200: '#c8f2ed',
+              300: '#86e2d8',
+              400: '#0f9d8a',
+              500: '#0f9d8a',
+              600: '#0a7769',
+              950: '#042924'
+            },
+            rose: {
+              200: '#ffd8d2',
+              300: '#ffa294',
+              400: '#ff5a3c',
+              500: '#d9381e',
+              600: '#b3260f',
+              950: '#330701'
+            },
+            slate950: '#f1fbfa',
+            slate900: '#eef7f6',
+            slate850: '#e7f3f2',
+            amber500: '#ff5a3c',
+            cyan400: '#46c9bf',
+            emerald400: '#0f9d8a',
+            violet400: '#5d8284',
+            rose400: '#ff5a3c'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- New Decision Registration Modal -->
+  <div id="ingestModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#162636] border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <h3 class="text-lg font-bold text-white">Ingest New Decision Artifact into Neptune</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="ingestForm" class="mt-4 space-y-4">
+        <div>
+          <label for="newDecTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Decision Title</label>
+          <input id="newDecTitle" type="text" required value="Emergency GPU Quota Reallocation for Fraud Model Retraining" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newDecAgent" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Executing Agent</label>
+            <input id="newDecAgent" type="text" required value="agent-compute-governor-v4" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="newDecConfidence" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Confidence Score (0.50 - 0.99)</label>
+            <input id="newDecConfidence" type="number" step="0.01" min="0.50" max="0.99" required value="0.94" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newDecPolicy" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Governing Policy Rule</label>
+            <input id="newDecPolicy" type="text" required value="POL-MLOPS-19" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="newDecSource" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Primary Data Source</label>
+            <input id="newDecSource" type="text" required value="DS-CLOUDWATCH-DRIFT-STREAM" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div>
+          <label for="newDecRationale" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Causal Rationale &amp; Evidence Summary</label>
+          <textarea id="newDecRationale" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400">Detected 14.2% PSI feature drift on EMEA card-not-present transactions. Reallocated 8x p5.48xlarge nodes from batch analytics to priority fraud retraining.</textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5">
+            <span>Write to Neptune via MCP</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0E1822]/95 border-b border-slate-800/80 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex items-center justify-between gap-3 lg:gap-6">
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="landing.html" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition group shadow-sm" style="background:var(--coral);" title="Decision Archaeology Agent Landing Page">
+          <svg class="w-5 h-5 text-white group-hover:scale-105 transition-transform" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" viewBox="0 0 40 40">
+            <path d="M7 20C7 11 13 6 20 6s13 5 13 14c-3 2-6 1-8 0-3 1.5-7 1.5-10 0-2 1-5 2-8 0Z"/>
+            <path d="M12 23c0 4-3 5-2 9M17 24c0 4-2 7 0 11M23 24c0 4 2 7 0 11M28 23c0 4 3 5 2 9"/>
+          </svg>
+        </a>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg whitespace-nowrap shrink-0">Decision Archaeology<em class="not-italic text-amber-500 font-semibold ml-0.5">/</em></span>
+            <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/30 whitespace-nowrap shrink-0">PROVENANCE GRAPH</span>
+          </div>
+          <p class="text-[10.5px] font-mono uppercase tracking-wider text-slate-500 hidden xl:block whitespace-nowrap leading-tight">ROBOTIC FIELD PROVENANCE / CRYPTOGRAPHIC MERKLE STUDIO</p>
+        </div>
+      </div>
+
+      <nav aria-label="Primary" class="hidden md:flex flex-nowrap items-center gap-1 xl:gap-2 text-xs xl:text-sm font-medium text-slate-200 shrink-0">
+        <a href="landing.html" class="px-2.5 py-1.5 rounded-lg text-teal-300 bg-teal-500/10 border border-teal-500/30 hover:bg-teal-500/20 transition-colors whitespace-nowrap flex items-center gap-1.5" title="Decision Archaeology Agent Landing Page">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+          <span>Overview</span>
+        </a>
+        <a href="#workbench" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Graph</a>
+        <a href="/graph" class="px-2.5 py-1.5 rounded-lg text-amber-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Graph Browser</a>
+        <a href="#live-agents" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Agent &amp; Alexa+</a>
+        <a href="#tamper-Section" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Integrity</a>
+        <a href="#blast-audit" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Blast &amp; Audit</a>
+        <a href="#architecture" class="hidden xl:inline-block px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Architecture</a>
+        <a href="#mcp-code" class="hidden lg:inline-block px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors whitespace-nowrap">Tools</a>
+        <button id="guidedDemoBtn" type="button" class="ml-1 px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-300 hover:bg-amber-500/15 text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Guided demo</span>
+        </button>
+      </nav>
+
+      <!-- Honest Live MCP Connection Status & Reconnect Control -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mcpConnectStatusBtn" type="button" title="Click to probe http://localhost:8000/mcp" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-mono text-slate-300 hover:border-amber-400 transition shrink-0 whitespace-nowrap" aria-label="MCP connection status">
+          <span id="mcpStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="mcpStatusText" class="hidden sm:inline whitespace-nowrap">Probing :8000/mcp...</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav" class="md:hidden p-2 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 transition"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+        <button id="openIngestModalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm hover:shadow-amber-500/20 whitespace-nowrap shrink-0 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span>Record decision</span>
+        </button>
+      </div>
+    </div>
+    <nav id="mobileNav" aria-label="Mobile" class="hidden md:hidden border-t border-slate-800 bg-slate-950 px-4 py-3 flex flex-col gap-1 text-sm font-medium"><a href="landing.html" class="py-2 text-teal-300 font-semibold hover:text-teal-200 transition flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-400"></span>Decision Archaeology Agent (Landing)</a><a href="#workbench" class="py-2 text-slate-200 hover:text-amber-400 transition">Graph Studio</a><a href="#live-agents" class="py-2 text-slate-200 hover:text-amber-400 transition">Bedrock Agent &amp; Alexa+</a><a href="#tamper-Section" class="py-2 text-slate-200 hover:text-amber-400 transition">Integrity &amp; Tamper Verification</a><a href="#blast-audit" class="py-2 text-slate-200 hover:text-amber-400 transition">Blast Radius &amp; Audit Log</a><a href="#architecture" class="py-2 text-slate-200 hover:text-amber-400 transition">Architecture &amp; Design</a><a href="#mcp-code" class="py-2 text-slate-200 hover:text-amber-400 transition">MCP Tools</a></nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative grid-bg border-b border-slate-800/80 overflow-hidden">
+      <div class="absolute -top-24 left-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute top-16 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Hero Copy -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-300">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-semibold">LIVE MCP + SHA-256 MERKLE VERIFIED</span>
+              <span>Bedrock AgentCore • Amazon Neptune • Alexa+ Voice</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+              An AI Agent That <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff5a3c] via-[#ff7a60] to-[#0f9d8a]">Writes &amp; Verifies</span> Its Own Decision Provenance.
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+              Every action in this workbench dispatches an MCP JSON-RPC call (<code class="text-amber-300 font-mono text-xs">POST /mcp</code>), evaluates <strong class="text-cyan-300 font-semibold">openCypher</strong> path patterns against the property graph, computes real <strong class="text-emerald-300 font-semibold">64-character SHA-256 Merkle digests</strong> over evidence vertices, and lets you test post-hoc evidence tampering or query causal lineage via <strong class="text-violet-300 font-semibold">Alexa+</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#live-agents" class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                <span>Run Live Bedrock Agent &amp; Alexa+</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+              <button id="heroSimulateBtn" type="button" class="px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 transition flex items-center gap-2">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Run Live Causal Trace</span>
+              </button>
+              <a href="#tamper-Section" class="px-3.5 py-2.5 rounded-xl font-mono text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition">
+                Test SHA-256 Tamper Failure →
+              </a>
+            </div>
+
+            <!-- Live Telemetry Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-slate-800/80">
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-mono text-amber-400">MCP Transport</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-0.5" id="heroTransportLabel">Streamable HTTP</div>
+                <div class="text-[10px] text-slate-400 mt-0.5" id="heroRpcCountLabel">RPC Calls: 0</div>
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-mono text-cyan-400">Cypher Engine</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Pattern Evaluator</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">MATCH *1..4 Path AST</div>
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-mono text-emerald-400">SHA-256 Merkle</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">64-Hex Digest</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Live Tamper Detection</div>
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[11px] font-mono text-violet-400">Voice &amp; Agent</div>
+                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Bedrock + Alexa+</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Self-Explaining Runs</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Live RPC & Merkle Proof Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-[#162636] border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl glow-amber">
+              <div class="bg-slate-900/90 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                  <span class="ml-1.5 text-xs font-mono text-slate-300" id="heroLiveRpcHeader">POST /mcp • tools/call</span>
+                </div>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300" id="heroHashStatusBadge">SHA-256 VERIFIED</span>
+              </div>
+              <div class="p-4 space-y-2.5 font-mono text-xs">
+                <div class="text-slate-400 text-[11px]"># Live MCP JSON-RPC Request Dispatched by UI:</div>
+                <pre id="heroRpcRequestBox" class="bg-slate-950/90 p-2.5 rounded-lg border border-slate-800 text-amber-300 overflow-x-auto text-[11px]"></pre>
+                <div class="text-slate-400 text-[11px]"># Real 64-Character SHA-256 Merkle Root (DEC-2026-089):</div>
+                <div id="heroMerkleBox" class="bg-emerald-950/30 p-2.5 rounded-lg border border-emerald-500/30 text-emerald-300 break-all text-[11px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Bedrock Agent ("Agent Explains Itself") + Alexa+ Voice Console -->
+    <section id="live-agents" class="py-10 border-b border-slate-800/80 bg-[#0E1822]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Live Agent Execution &amp; Voice Explainability</div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">1. Bedrock Agent Makes &amp; Explains a Decision • 2. Ask Alexa+ Why</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono w-full sm:w-auto">
+            <label for="mcpEndpointInput" class="text-slate-400">MCP Endpoint:</label>
+            <input id="mcpEndpointInput" type="text" value="http://localhost:8000/mcp" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-cyan-300 flex-1 min-w-0 sm:flex-none sm:w-52 focus:outline-none focus:border-amber-400" />
+            <button id="reconnectMcpBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Ping</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left 6 Cols: Live Amazon Bedrock Underwriting Agent -->
+          <div class="lg:col-span-6 bg-[#162636] border border-amber-500/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-amber-400">MCP Tool: run_live_bedrock_decision_agent</span>
+                <h3 class="text-base font-bold text-white mt-0.5">Live Bedrock Decision Agent ("Agent Explains Itself")</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">Claude 3.7 / Nova Pro</span>
+            </div>
+
+            <p class="text-xs text-slate-300">
+              Dispatch a live underwriting scenario. The agent computes the weighted composite risk (weighted risk = 0.55 x DTI + 0.45 x utilization), decides whether to freeze or maintain the credit line, writes its own <code class="font-mono text-amber-300">:Decision</code>, <code class="font-mono text-violet-300">:AgentRun</code>, and <code class="font-mono text-cyan-300">:Evidence</code> vertices into the graph, anchors a 64-char SHA-256 Merkle root, and explains itself.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label for="brEntityInput" class="block text-slate-400 font-mono text-[11px] mb-1">Entity Name</label>
+                <input id="brEntityInput" type="text" value="Stark Biotech AG" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label for="brDtiInput" class="block text-slate-400 font-mono text-[11px] mb-1">DTI Stress Score (w=0.55)</label>
+                <input id="brDtiInput" type="number" step="0.01" min="0.10" max="0.99" value="0.81" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label for="brUtilInput" class="block text-slate-400 font-mono text-[11px] mb-1">Utilization Score (w=0.45)</label>
+                <input id="brUtilInput" type="number" step="0.01" min="0.10" max="0.99" value="0.88" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <button id="runBedrockAgentBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Run Bedrock Agent &amp; Write Provenance</span>
+              </button>
+              <span id="bedrockAgentModeBadge" class="text-[11px] font-mono text-slate-400">Mode: Offline Deterministic Fallback (Set AWS creds for Live Bedrock)</span>
+            </div>
+
+            <div id="bedrockAgentOutputBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+              <div class="font-mono text-amber-300 font-semibold" id="bedrockAgentHeadline">→ Click "Run Bedrock Agent &amp; Write Provenance" to generate a live decision</div>
+              <div class="text-slate-300" id="bedrockAgentExplanation">The newly created decision subgraph will immediately load into the Neptune Graph Workbench below with its 64-character SHA-256 Merkle root.</div>
+            </div>
+          </div>
+
+          <!-- Right 6 Cols: Alexa+ Conversational Voice & Utterance Console -->
+          <div class="lg:col-span-6 bg-[#162636] border border-cyan-500/30 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-cyan-400">MCP Tool: handle_alexa_plus_intent • Mode: SIMULATED_ALEXA_PLUS_WEB_APP</span>
+                <h3 class="text-base font-bold text-white mt-0.5">Simulated Alexa+ Voice Experience (Declared Web App Track)</h3>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs font-mono text-cyan-300 cursor-pointer">
+                <input id="alexaTtsToggle" type="checkbox" checked class="accent-cyan-400" />
+                <span>Speak Aloud (TTS)</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-utterance="Alexa, why did you freeze the Acme credit line?" class="alexa-preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-cyan-200 border border-cyan-500/30 transition">
+                "Alexa, why did you freeze the Acme credit line?"
+              </button>
+              <button type="button" data-utterance="Alexa, verify if decision DEC-2026-089 was tampered with." class="alexa-preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-rose-200 border border-rose-500/30 transition">
+                "Alexa, was DEC-2026-089 tampered with?"
+              </button>
+              <button type="button" data-utterance="Alexa, what if the DTI policy threshold is raised to 0.82?" class="alexa-preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-amber-200 border border-amber-500/30 transition">
+                "Alexa, what if threshold is raised to 0.82?"
+              </button>
+              <button type="button" data-utterance="Alexa, why did SEPA payments failover to Frankfurt?" class="alexa-preset-btn px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-emerald-200 border border-emerald-500/30 transition">
+                "Alexa, why did SEPA failover to Frankfurt?"
+              </button>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="alexaUtteranceInput" type="text" value="Alexa, why did you freeze the Acme credit line?" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+              <button id="askAlexaBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition shrink-0">
+                Ask Alexa+
+              </button>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between font-mono text-[11px] text-cyan-400">
+                <span id="alexaIntentBadge">Intent: ExplainDecisionLineageIntent</span>
+                <span id="alexaResolvedDecisionBadge">Target: DEC-2026-089</span>
+              </div>
+              <p id="alexaSpokenResponseText" class="text-slate-200 leading-relaxed">
+                "I executed CREDIT_LIMIT_FROZEN on Acme Industrial Corp (Decision DEC-2026-089) because weighted risk reached 0.78, exceeding POL-FIN-04 ceiling of 0.72..."
+              </p>
+              <pre id="alexaSsmlBox" class="text-[10px] font-mono text-slate-400 overflow-x-auto pt-1 border-t border-slate-800/80"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Demo Workbench Section -->
+    <section id="workbench" class="py-10 lg:py-14 border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Section Header + Scenario Selector -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-400">
+              <span>Interactive Decision Archaeology Studio</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Amazon Neptune Provenance Graph &amp; SHA-256 Merkle Verifier</h2>
+            <p class="text-sm text-slate-400 mt-1">Every node click, slider adjustment, or tamper test executes an MCP tool call and recomputes the 64-character SHA-256 Merkle chain.</p>
+          </div>
+
+          <!-- Controls Toolbar -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="scenarioSelect" class="sr-only">Select Decision Case</label>
+            <select id="scenarioSelect" class="bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm rounded-xl px-3 py-2.5 font-medium focus:outline-none focus:border-amber-400">
+              <option value="DEC-2026-089">DEC-2026-089 • Acme Credit Tier Downgrade &amp; Freeze</option>
+              <option value="DEC-2026-104">DEC-2026-104 • Multi-Region Payment Failover (eu-central-1)</option>
+              <option value="DEC-2026-112">DEC-2026-112 • Sovereign PII Guardrail Block on Finetune</option>
+              <option value="DEC-2026-118">DEC-2026-118 • Cold-Chain Biologics Air-Freight Reroute</option>
+            </select>
+
+            <button id="excavateBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span id="excavateBtnLabel">Trace decision</span>
+            </button>
+
+            <button id="auditComplianceBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Verify Audit Compliance</span>
+            </button>
+
+            <button id="downloadAuditJsonBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Download Audit Report (JSON)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Hop Bar -->
+        <div class="bg-[#162636] border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono uppercase text-slate-400 mr-1">Filter Vertex Types:</span>
+            <button type="button" data-filter="ALL" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">All Nodes</button>
+            <button type="button" data-filter="Decision" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-amber-300 border border-amber-500/30 hover:bg-slate-800 transition">● Decision</button>
+            <button type="button" data-filter="AgentRun" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-violet-300 border border-violet-500/30 hover:bg-slate-800 transition">● AgentRun</button>
+            <button type="button" data-filter="PolicyRule" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-rose-300 border border-rose-500/30 hover:bg-slate-800 transition">● PolicyRule</button>
+            <button type="button" data-filter="Evidence" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-cyan-300 border border-cyan-500/30 hover:bg-slate-800 transition">● Evidence</button>
+            <button type="button" data-filter="DataSource" class="node-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-emerald-300 border border-emerald-500/30 hover:bg-slate-800 transition">● DataSource</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div class="flex items-center gap-2">
+              <label for="hopSlider" class="text-xs font-mono text-slate-400">Neptune Traversal Depth:</label>
+              <input id="hopSlider" type="range" min="1" max="4" value="4" class="w-24 accent-amber-400 cursor-pointer" />
+              <span id="hopValueBadge" class="text-xs font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">4 Hops</span>
+            </div>
+            <button id="resetGraphBtn" type="button" class="text-xs font-mono text-slate-400 hover:text-white underline">Reset View</button>
+          </div>
+        </div>
+
+        <!-- Workbench Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column (7 cols): Graph Canvas + Tamper Demo + Weighted Counterfactual Simulator -->
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <!-- Graph Canvas -->
+            <div id="integrityBanner" role="status" aria-live="polite" class="mb-3 rounded-xl px-5 py-4"></div>
+            <div class="relative bg-[#162636] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+              <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
+                <div class="bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-mono text-slate-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  <span id="graphCanvasSubtitle">Neptune Property Graph • 8 Vertices, 8 Directed Provenance Edges</span>
+                </div>
+                <div class="bg-slate-950/85 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-800 text-[11px] font-mono text-slate-400">
+                  Click any vertex to inspect &amp; verify SHA-256
+                </div>
+              </div>
+
+              <div id="graphStage" class="relative w-full h-[460px] sm:h-[520px] lg:h-[62vh] select-none bg-slate-950">
+                <svg id="neptuneGraphSvg" viewBox="0 0 960 512" class="w-full h-full" role="img" aria-label="Decision provenance cross-section graph"></svg>
+                <div id="graphTooltip" class="hidden"></div>
+                <div class="absolute bottom-3 right-3 flex flex-wrap gap-1.5 justify-end max-w-[70%]"><button id="graphZoomInBtn" type="button" aria-label="Zoom in" title="Zoom in" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">+</button><button id="graphZoomOutBtn" type="button" aria-label="Zoom out" title="Zoom out" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">−</button><button id="graphFitBtn" type="button" aria-label="Fit to view" title="Fit to view" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">Fit</button><button id="graphResetViewBtn" type="button" aria-label="Reset view" title="Reset view" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">Reset</button><button id="graphFullscreenBtn" type="button" aria-label="Fullscreen" title="Fullscreen" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">⤢</button><button id="pathFocusBtn" type="button" aria-label="Focus on path of selected node" title="Focus on path of selected node" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">Path</button><button id="exportSvgBtn" type="button" aria-label="Export graph as SVG" title="Export graph as SVG" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">SVG</button><button id="exportPngBtn" type="button" aria-label="Export graph as PNG" title="Export graph as PNG" class="w-9 h-9 grid place-items-center rounded border border-slate-700 bg-slate-950/90 text-slate-100 hover:bg-slate-800 text-sm">PNG</button></div>
+                <div class="absolute bottom-3 left-3 hidden sm:flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-200 bg-slate-950/90 border border-slate-800 rounded px-2.5 py-1.5 max-w-[45%]" aria-label="Legend"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#D9AE4F"></span>Decision</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#A99BE0"></span>Agent run</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#E08AA0"></span>Policy rule</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#6FB8E0"></span>Human approval</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#52C2D6"></span>Evidence</span><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#CDB892"></span>Data source</span></div>
+              </div>
+
+              <div class="bg-slate-950/90 border-t border-slate-800/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-slate-300">
+                  <span class="font-mono text-amber-400 font-semibold" id="traceStepIndicator">Status: Ready</span>
+                  <span class="text-slate-600">|</span>
+                  <span id="traceStepDescription" class="text-slate-400">Click any vertex or run "Trace decision".</span>
+                </div>
+                <div class="font-mono text-[11px] text-emerald-400" id="complianceStatusPill">
+                  ✓ 64-Hex SHA-256 Merkle Root Verified
+                </div>
+              </div>
+            </div>
+
+            <!-- Cryptographic SHA-256 Merkle Verification & Live Tamper-and-Fail Demo -->
+            <div id="tamper-Section" class="bg-[#162636] border border-rose-500/30 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-rose-400">MCP Tools: tamper_evidence_property &amp; trace_decision_lineage</span>
+                  <h3 class="text-base font-bold text-white">Live SHA-256 Merkle Verification &amp; Tamper-and-Fail Demo</h3>
+                </div>
+                <span id="merkleIntegrityBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  ✓ MERKLE ROOT VALID
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-400">
+                Each <code class="font-mono text-cyan-300">:Evidence</code> vertex is hashed with SHA-256 over its canonical JSON fields, and the <code class="font-mono text-amber-300">:Decision</code> vertex stores the SHA-256 Merkle root over all evidence digests. Mutate an evidence score below without key re-signing to watch verification fail visibly.
+              </p>
+
+              <!-- Stored vs Recomputed 64-char SHA-256 Comparison -->
+              <div class="grid grid-cols-1 gap-2 font-mono text-[11px]">
+                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span class="text-slate-400 shrink-0">Stored Immutable Decision SHA-256:</span>
+                  <span id="storedDecisionHashText" class="text-emerald-300 break-all font-semibold"></span>
+                </div>
+                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span class="text-slate-400 shrink-0">Live Recomputed Merkle SHA-256:</span>
+                  <span id="recomputedDecisionHashText" class="text-emerald-300 break-all font-semibold"></span>
+                </div>
+              </div>
+
+              <!-- Tamper Controls -->
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                  <span class="text-slate-400 font-mono" id="tamperTargetLabel">Target Evidence:</span>
+                  <input id="tamperScoreInput" type="number" step="0.01" min="0.05" max="0.99" value="0.25" class="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-white font-mono" />
+                </div>
+                <button id="tamperEvidenceBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-slate-950 transition">
+                  ⚡ Tamper Evidence Score &amp; Verify SHA-256
+                </button>
+                <button id="verifyHashNowBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition">
+                  Re-Verify Merkle Chain
+                </button>
+                <button id="restoreEvidenceBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition">
+                  ↺ Restore Original Evidence
+                </button>
+              </div>
+
+              <pre id="tamperDiffBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono text-slate-300 overflow-x-auto"></pre>
+            </div>
+
+            <!-- Multi-Factor Weighted Counterfactual Simulator -->
+            <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">MCP Tool: analyze_counterfactual_impact</span>
+                  <h3 class="text-base font-bold text-white">Multi-Factor Weighted Counterfactual Simulator</h3>
+                </div>
+                <span id="counterfactualBadge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  Baseline State Active
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-400">
+                Propagates causal weights (weights), source trust (trusted or revoked), and SLA freshness across all incoming <code class="font-mono text-cyan-300">:DERIVED_FROM</code> edges: effective score = sum of weight x score x trust.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <label for="policyToleranceSlider" class="font-medium text-slate-300" id="sliderLabelText">Policy Risk Threshold</label>
+                    <span id="policyToleranceValue" class="font-mono font-bold text-amber-400">0.72</span>
+                  </div>
+                  <input id="policyToleranceSlider" type="range" min="50" max="95" value="72" class="w-full accent-amber-400 cursor-pointer" />
+                  <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                    <span>Strict (0.50)</span>
+                    <span>Baseline (0.72)</span>
+                    <span>Relaxed (0.95)</span>
+                  </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-2">
+                  <div class="text-xs font-medium text-slate-300">Upstream Primary DataSource Status</div>
+                  <div class="flex items-center gap-2">
+                    <button id="toggleSourceValidBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+                      ✓ Primary Source Verified
+                    </button>
+                    <button id="toggleSourceStaleBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-medium bg-slate-950 text-slate-400 border border-slate-800 hover:text-rose-300 transition">
+                      ✕ Simulate Stale / Revoked
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="counterfactualResultBox" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs font-mono space-y-1.5">
+                <div class="text-slate-300 font-semibold" id="cfHeadline">→ Decision Outcome Holds</div>
+                <div class="text-slate-400 font-sans" id="cfExplanation"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (5 cols): Vertex Inspector + 4-Control Technical Checklist + Live MCP Stream -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <!-- Vertex Property Inspector Card -->
+            <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Neptune Vertex Inspector</span>
+                  <h3 class="text-base font-bold text-white mt-0.5" id="inspectorNodeTitle">DEC-2026-089</h3>
+                </div>
+                <span id="inspectorNodeBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  :Decision
+                </span>
+              </div>
+
+              <div class="rounded-lg border border-slate-700 bg-slate-900 p-3 mb-3">
+                <div class="flex items-center justify-between gap-2 mb-1"><h3 class="font-display text-base text-white">Plain summary</h3>
+                  <label class="text-xs text-slate-300">Audience <select id="summaryAudience" class="ml-1 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-slate-100"><option value="executive">Executive</option><option value="auditor">Auditor</option><option value="engineer">Engineer</option></select></label></div>
+                <div id="decisionSummaryBody" aria-live="polite"></div></div>
+              <div class="space-y-2 text-xs" id="inspectorPropertiesList"></div>
+
+              <div class="pt-2 border-t border-slate-800/80">
+                <div class="text-[11px] font-mono uppercase text-slate-400 mb-2">Connected Graph Edges (In / Out)</div>
+                <div id="inspectorEdgesList" class="space-y-1.5 text-xs font-mono"></div>
+              </div>
+            </div>
+
+            <!-- Honest 4-Control Technical Provenance Checklist Card -->
+            <div class="bg-[#162636] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-cyan-400">MCP Tool: verify_decision_compliance</span>
+                  <h3 class="text-sm font-bold text-white">4-Control Technical Provenance Checklist</h3>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400">Technical Graph Invariants</span>
+              </div>
+              <div id="technicalChecklistContainer" class="space-y-1.5 text-xs font-mono"></div>
+            </div>
+
+            <!-- Live FastMCP Streamable HTTP & openCypher Query Inspector -->
+            <div class="bg-[#162636] border border-slate-800 rounded-2xl overflow-hidden flex-1 flex flex-col">
+              <div class="bg-slate-900/90 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" data-tab="explanation" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">
+                    Causal Narrative
+                  </button>
+                  <button type="button" data-tab="cypher" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+                    openCypher / Gremlin
+                  </button>
+                  <button type="button" data-tab="mcp" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+                    MCP Streamable HTTP
+                  </button>
+                  <button type="button" data-tab="timeline" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+                    Decision Timeline
+                  </button>
+                  <button type="button" data-tab="reconstruction" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+                    Provenance Reconstruct
+                  </button>
+                  <button type="button" data-tab="replay" class="inspector-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 transition">
+                    Decision Replay
+                  </button>
+                </div>
+                <button id="copyInspectorBtn" type="button" class="text-xs font-mono text-slate-400 hover:text-amber-300 flex items-center gap-1 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+
+              <div class="p-4 flex-1 flex flex-col justify-between bg-slate-950/60">
+                <div id="tabContentExplanation" class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed"></div>
+
+                <div id="tabContentCypher" class="hidden space-y-3">
+                  <div class="text-[11px] font-mono text-cyan-400 uppercase">Executed openCypher Query &amp; Matched Paths:</div>
+                  <pre id="cypherCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-cyan-200 overflow-x-auto custom-scrollbar leading-relaxed"></pre>
+                  <div class="text-[11px] font-mono text-amber-400 uppercase pt-1">Apache TinkerPop Gremlin Equivalent:</div>
+                  <pre id="gremlinCodeBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-amber-200 overflow-x-auto custom-scrollbar"></pre>
+                </div>
+
+                <div id="tabContentMcp" class="hidden space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-mono text-emerald-400">
+                    <span id="mcpInspectorEndpointLabel">POST http://localhost:8000/mcp</span>
+                    <span id="mcpSessionHeaderLabel">Mcp-Session-Id: sess-98a4f2c1</span>
+                  </div>
+                  <pre id="mcpJsonBlock" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-200 overflow-x-auto max-h-72 custom-scrollbar leading-relaxed"></pre>
+                </div>
+
+                <div id="tabContentTimeline" class="hidden space-y-3">
+                  <div class="flex items-center justify-between text-xs font-mono text-cyan-400">
+                    <span>Contributing Event Timeline</span>
+                    <button id="refreshTimelineBtn" type="button" class="text-xs text-amber-400 hover:underline">Refresh</button>
+                  </div>
+                  <div id="timelineContainer" class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+
+                <div id="tabContentReconstruction" class="hidden space-y-3">
+                  <div class="flex items-center justify-between text-xs font-mono text-emerald-400">
+                    <span>First-Principles Provenance Reconstruction</span>
+                    <button id="runReconstructBtn" type="button" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-semibold rounded text-[11px] transition">Verify Reconstruction</button>
+                  </div>
+                  <div id="reconstructionContainer" class="space-y-2 max-h-80 overflow-y-auto custom-scrollbar pr-1"></div>
+                </div>
+
+                <div id="tabContentReplay" class="hidden space-y-3">
+                  <div class="flex items-center justify-between text-xs font-mono text-amber-400">
+                    <span>Forensic Decision Replay Engine</span>
+                    <button id="runReplayBtn" type="button" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold rounded text-[11px] transition">Replay Decision</button>
+                  </div>
+                  <div id="replayContainer" class="space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar pr-1">
+                    <div class="text-xs text-slate-400 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                      Click "Replay Decision" to excavate exact evidence, policy version, executing agent, human approval, and counterfactual change analysis.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 mt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span id="engineModeFooterLabel">Engine: Probing...</span>
+                  <span id="queryLatencyBadge" class="text-emerald-400">RPC Latency: 4.2 ms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Section -->
+    <section id="features" class="py-12 border-b border-slate-800/80 bg-[#0E1822]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-3xl">
+          <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Technical Capabilities</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Verifiable Graph Lineage, Real SHA-256 Merkle Proofs &amp; Voice Explainability</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-amber-400">01 • REAL 64-CHAR SHA-256 MERKLE TREE</div>
+            <h3 class="text-base font-bold text-white">Tamper-Evident Provenance</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Computes full 64-hex SHA-256 digests over every <code class="text-cyan-300">:Evidence</code> vertex and anchors the Merkle root in <code class="text-amber-300">:Decision.sha256</code>. Any post-hoc edit triggers an immediate hash mismatch.</p>
+          </div>
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-cyan-400">02 • LIVE MCP JSON-RPC WIRING</div>
+            <h3 class="text-base font-bold text-white">Streamable HTTP on :8000/mcp</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Every node click, slider move, and agent run dispatches a JSON-RPC <code class="text-cyan-300">tools/call</code> request to <code class="text-amber-300">mcp_server.py</code> with <code class="text-emerald-300">Mcp-Session-Id</code> affinity.</p>
+          </div>
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-emerald-400">03 • BEDROCK CONVERSE + NEPTUNE</div>
+            <h3 class="text-base font-bold text-white">Self-Explaining Decision Agent</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Invokes Amazon Bedrock (<code>bedrock-runtime</code> Converse API), writes the resulting decision subgraph via parameterized <code class="text-cyan-300">openCypher</code> <code class="text-amber-300">MERGE</code> queries, and explains its decision.</p>
+          </div>
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-violet-400">04 • ALEXA+ VOICE EXPLAINABILITY</div>
+            <h3 class="text-base font-bold text-white">"Alexa, Why Did You Freeze Acme?"</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Natural-language utterance handler resolves entity names to Neptune <code class="text-amber-300">:Decision</code> vertices, verifies SHA-256 integrity, and returns spoken SSML responses.</p>
+          </div>
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-rose-400">05 • MULTI-FACTOR COUNTERFACTUALS</div>
+            <h3 class="text-base font-bold text-white">Weighted Causal Propagation</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Propagates evidence weights (weights), source trust ($\tau_s$), and TTL freshness decay across graph edges to compute exact counterfactual flip thresholds.</p>
+          </div>
+          <div class="bg-[#162636] border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-amber-300">06 • CLOUDFORMATION + SEED SCRIPT</div>
+            <h3 class="text-base font-bold text-white">One-Command Neptune Serverless</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Includes <code class="text-emerald-300">neptune-serverless-stack.yaml</code>, <code class="text-cyan-300">seed_neptune.cypher</code> (52 MERGE statements), and <code class="text-amber-300">deploy_and_seed_neptune.py</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Tech Stack Section -->
+    <section id="architecture" class="py-12 border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-cyan-400">System Architecture &amp; AWS Stack</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">End-to-End Provenance Pipeline on AWS</h2>
+        </div>
+
+        <div class="overflow-x-auto bg-[#162636] border border-slate-800 rounded-2xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-300 font-mono text-xs uppercase">
+                <th class="py-3 px-4">Layer</th>
+                <th class="py-3 px-4">AWS / Open-Source Component</th>
+                <th class="py-3 px-4">Implementation File</th>
+                <th class="py-3 px-4">Verification Mechanism</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-300">
+              <tr>
+                <td class="py-3 px-4 font-semibold text-white">Agent &amp; Voice</td>
+                <td class="py-3 px-4 font-mono text-amber-300">Bedrock Converse + Alexa+ Skills</td>
+                <td class="py-3 px-4 font-mono text-xs">mcp_server.py (run_live_bedrock_decision_agent)</td>
+                <td class="py-3 px-4">Writes live <code>:Decision</code> subgraph &amp; returns spoken SSML</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-white">MCP Runtime</td>
+                <td class="py-3 px-4 font-mono text-cyan-300">Bedrock AgentCore Runtime (:8000/mcp)</td>
+                <td class="py-3 px-4 font-mono text-xs">mcp_server.py + Dockerfile</td>
+                <td class="py-3 px-4">CORS-enabled JSON-RPC 2.0 <code>POST /mcp</code> + <code>GET /health</code></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-white">Knowledge Graph</td>
+                <td class="py-3 px-4 font-mono text-emerald-300">Amazon Neptune Serverless (1.4.8.0)</td>
+                <td class="py-3 px-4 font-mono text-xs">deploy_and_seed_neptune.py + seed_neptune.cypher</td>
+                <td class="py-3 px-4">52 parameterized <code>openCypher</code> <code>MERGE</code> statements</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-white">Cryptographic Audit</td>
+                <td class="py-3 px-4 font-mono text-rose-300">SHA-256 Merkle Provenance Tree</td>
+                <td class="py-3 px-4 font-mono text-xs">tamper_evidence_property + trace_decision_lineage</td>
+                <td class="py-3 px-4">64-char hex leaf + root verification with live tamper failure</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="blast-audit" class="py-12 bg-[#0E1822] border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono font-semibold uppercase tracking-wider text-amber-400 mb-1">Causal Blast Radius &amp; Chain of Custody</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white">Source Failure Impact &amp; Immutable Audit Trail</h2>
+          </div>
+          <div role="tablist" aria-label="Investigation tabs" class="inline-flex p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0 flex-wrap gap-1">
+            <button type="button" role="tab" aria-selected="true" data-panel="blast" class="audit-tab-btn px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">Blast radius</button>
+            <button type="button" role="tab" aria-selected="false" data-panel="audit" class="audit-tab-btn px-4 py-2 rounded-lg text-slate-300 hover:text-white font-medium text-xs sm:text-sm transition">Audit log</button>
+            <button type="button" role="tab" aria-selected="false" data-panel="counterfactual" class="audit-tab-btn px-4 py-2 rounded-lg text-slate-300 hover:text-white font-medium text-xs sm:text-sm transition">Counterfactual Diff</button>
+            <button type="button" role="tab" aria-selected="false" data-panel="hitl" class="audit-tab-btn px-4 py-2 rounded-lg text-slate-300 hover:text-white font-medium text-xs sm:text-sm transition">HITL Override &amp; Alerts</button>
+          </div>
+        </div>
+
+        <div id="panelBlast" role="tabpanel" class="rounded-2xl border border-slate-800/90 bg-[#162636] p-5 sm:p-6 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-end gap-3 sm:gap-4 pb-2 border-b border-slate-800/80">
+            <div class="flex-1 min-w-[260px]">
+              <label for="blastSourceSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Upstream Data Source</label>
+              <div class="relative">
+                <select id="blastSourceSelect" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 font-mono focus:outline-none focus:border-amber-400 transition appearance-none pr-10"></select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+              </div>
+            </div>
+            <button id="revokeSourceBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+              <span>Revoke source</span>
+            </button>
+            <button id="clearBlastBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm font-medium transition">Clear highlight</button>
+          </div>
+          <p id="blastSummary" class="text-sm text-slate-300 bg-slate-900/60 border border-slate-800/60 rounded-lg px-3.5 py-2" aria-live="polite">Pick a source and choose Revoke source to see which decisions depend on it.</p>
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/40">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-900/90 text-slate-400 text-xs uppercase font-mono tracking-wider border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">Decision</th>
+                  <th class="py-3 px-4 font-semibold">Evidence</th>
+                  <th class="py-3 px-4 font-semibold">Result</th>
+                  <th class="py-3 px-4 font-semibold">Why</th>
+                </tr>
+              </thead>
+              <tbody id="blastResultBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="panelAudit" role="tabpanel" class="hidden rounded-2xl border border-slate-800/90 bg-[#162636] p-5 sm:p-6 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+            <div class="flex items-center gap-3">
+              <span id="auditChainBadge" class="px-3.5 py-1.5 rounded-full text-xs font-semibold font-mono border border-slate-700 bg-slate-800 text-slate-300">Log chain not checked</span>
+              <span id="auditSourceLabel" class="text-xs font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">In-browser log</span>
+            </div>
+            <button id="refreshAuditBtn" type="button" class="px-3.5 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 text-xs font-medium transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Refresh log</span>
+            </button>
+          </div>
+          <ol id="auditLogList" class="mt-2 space-y-3"></ol>
+        </div>
+
+        <!-- Side-by-Side Counterfactual Comparison Panel -->
+        <div id="panelCounterfactual" role="tabpanel" class="hidden rounded-2xl border border-slate-800/90 bg-[#162636] p-5 sm:p-6 space-y-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+            <div>
+              <div class="text-xs font-mono uppercase text-violet-400 font-semibold">Side-by-Side Counterfactual Differential</div>
+              <h3 class="text-lg font-bold text-white">Original Recorded Decision vs Simulated Hypothesis</h3>
+            </div>
+            <button id="recomputeCfBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition">Re-evaluate Scenario</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-slate-400 uppercase">Original Execution</span>
+                <span id="cfOriginalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40">FROZEN</span>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Policy Threshold:</span><span id="cfOrigThresh" class="font-mono">0.72</span></div>
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Composite Risk Score:</span><span id="cfOrigScore" class="font-mono font-bold text-amber-400">0.7800</span></div>
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Verified Evidence:</span><span id="cfOrigCoverage" class="font-mono text-emerald-400">100% (2 Sources)</span></div>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">The autonomous risk agent executed the freeze under Basel II guidelines due to liquidity and utilization spikes.</p>
+            </div>
+            <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-violet-400 uppercase">Counterfactual Simulation</span>
+                <span id="cfSimulatedBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">OUTCOME FLIPS</span>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Simulated Threshold:</span><span id="cfSimThresh" class="font-mono">0.85</span></div>
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Recomputed Score:</span><span id="cfSimScore" class="font-mono font-bold text-cyan-400">0.4920</span></div>
+                <div class="flex justify-between text-slate-300"><span class="text-slate-400">Active Evidence Coverage:</span><span id="cfSimCoverage" class="font-mono text-amber-400">40% (1 Revoked)</span></div>
+              </div>
+              <p id="cfExplanationText" class="text-xs text-slate-300 leading-relaxed pt-2 border-t border-slate-800/80">Evidentiary coverage dropped below policy threshold or simulated threshold exceeded composite score.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Human Approval & Override Panel -->
+        <div id="panelHitl" role="tabpanel" class="hidden rounded-2xl border border-slate-800/90 bg-[#162636] p-5 sm:p-6 space-y-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+            <div>
+              <div class="text-xs font-mono uppercase text-amber-400 font-semibold">Human-in-the-Loop Governance &amp; Alerts</div>
+              <h3 class="text-lg font-bold text-white">Manual Override Workflow &amp; Continuous Invalidation Scanner</h3>
+            </div>
+            <button id="scanAlertsBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition">Scan Invalidated Decisions</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Override Form -->
+            <form id="hitlOverrideForm" class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="text-xs font-mono font-semibold text-slate-300 uppercase">Record Formal Human Override</div>
+              <div>
+                <label for="hitlReviewerInput" class="block text-xs text-slate-400 mb-1">Reviewer Name &amp; Title</label>
+                <input id="hitlReviewerInput" type="text" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400" value="Chief Credit Officer Elena Rostova" required />
+              </div>
+              <div>
+                <label for="hitlOutcomeSelect" class="block text-xs text-slate-400 mb-1">Override Outcome</label>
+                <select id="hitlOutcomeSelect" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400">
+                  <option value="CREDIT_LINE_MAINTAINED">CREDIT_LINE_MAINTAINED (Override Freeze)</option>
+                  <option value="CREDIT_LIMIT_FROZEN">CREDIT_LIMIT_FROZEN (Uphold Freeze)</option>
+                  <option value="SPECIAL_MONITORING">SPECIAL_MONITORING (Conditional Exception)</option>
+                </select>
+              </div>
+              <div>
+                <label for="hitlJustificationInput" class="block text-xs text-slate-400 mb-1">Compliance Justification</label>
+                <textarea id="hitlJustificationInput" rows="2" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400" placeholder="Provide regulatory rationale (e.g., irrevocable standby letter of credit on file)..." required>Irrevocable €25M standby letter of credit on file with Deutsche Bank Corporate Treasury.</textarea>
+              </div>
+              <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold rounded-lg text-xs transition shadow-sm">
+                Submit Signed Human Override
+              </button>
+            </form>
+
+            <!-- Alerts List -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-slate-300 uppercase">Continuous Audit Invalidation Alerts</span>
+                <span id="alertsCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">0 Alerts Active</span>
+              </div>
+              <div id="alertsContainer" class="space-y-2 max-h-56 overflow-y-auto custom-scrollbar">
+                <div class="text-xs text-slate-400 p-3 bg-slate-950/60 rounded-lg border border-slate-800/80">
+                  Click "Scan Invalidated Decisions" to verify upstream data source revocations, evidence staleness, and policy shifts across all graph decisions.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FastMCP Tools Section -->
+    <section id="mcp-code" class="py-12 bg-[#0E1822]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-amber-400">27 registered MCP tools (Spec 2025-11-25)</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">FastMCP Streamable HTTP Server (<code>mcp_server.py</code>)</h2>
+          </div>
+          <button id="copyServerSnippetBtn" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition">
+            Copy Quickstart CLI Commands
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-amber-400">trace_decision_lineage</code><p class="text-slate-300 text-sm">Recomputes the SHA-256 Merkle root across the decision, evidence and sources.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-rose-400">tamper_evidence_property</code><p class="text-slate-300 text-sm">Changes an evidence score without re-signing so the check fails visibly.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-emerald-400">restore_tampered_evidence</code><p class="text-slate-300 text-sm">Returns tampered evidence to its verified state.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-emerald-300">reconstruct_decision_from_provenance</code><p class="text-slate-300 text-sm">Independently reproduces agent decisions from raw evidence and policy rules, mathematically confirming deterministic reproducibility.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-cyan-400">get_decision_timeline</code><p class="text-slate-300 text-sm">Returns an ordered chronological timeline of all contributing events, agent evaluations, and audit records.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-violet-400">compare_counterfactual_decision</code><p class="text-slate-300 text-sm">Performs side-by-side comparative analysis between recorded decisions and counterfactual simulations.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-sky-400">compare_policy_versions</code><p class="text-slate-300 text-sm">Evaluates threshold differences and simulated impact across historical decisions for two policy versions.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-amber-300">record_human_override</code><p class="text-slate-300 text-sm">Executes formal human-in-the-loop approvals or overrides, attaching signed provenance and updating Merkle roots.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-slate-200">export_audit_verification_report</code><p class="text-slate-300 text-sm">Generates regulator-ready forensic audit packages with Merkle inclusion proofs, KMS signatures, and governance attestation.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-rose-300">scan_invalidated_decisions_alert</code><p class="text-slate-300 text-sm">Continuous scanner detecting upstream source revocations, evidence tampering, and policy shifts.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-violet-400">analyze_counterfactual_impact</code><p class="text-slate-300 text-sm">Scores the decision again with a new threshold or revoked sources.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-amber-300">run_live_bedrock_decision_agent</code><p class="text-slate-300 text-sm">Runs a validated Basel II underwriting decision on Bedrock Converse or deterministic engine with provenance.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-cyan-400">handle_alexa_plus_intent</code><p class="text-slate-300 text-sm">Answers spoken questions with SSML and an integrity status.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-emerald-300">verify_decision_compliance</code><p class="text-slate-300 text-sm">Checks four provenance rules: hash integrity, human approval, source freshness, confidence floor.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-cyan-300">query_knowledge_graph</code><p class="text-slate-300 text-sm">Runs read-only openCypher or Gremlin with mutation guards.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-amber-300">record_decision_artifact</code><p class="text-slate-300 text-sm">Stores a new decision with its Merkle root.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-sky-300">search_decisions_by_context</code><p class="text-slate-300 text-sm">Finds decisions by agent, policy, risk tier or keyword across live Neptune or in-memory graph.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-slate-200">export_audit_report_json</code><p class="text-slate-300 text-sm">Builds the downloadable forensic JSON bundle.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-amber-400">generate_decision_summary</code><p class="text-slate-300 text-sm">Writes a plain-language summary for an executive, auditor or engineer.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-rose-300">blast_radius_analysis</code><p class="text-slate-300 text-sm">Lists every decision that relies on a data source and whether its outcome would change.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-emerald-400">get_audit_log</code><p class="text-slate-300 text-sm">Returns the hash-chained chain-of-custody log with cryptographic integrity checks.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-teal-300">get_merkle_inclusion_proof</code><p class="text-slate-300 text-sm">Generates binary Merkle inclusion proof path for an evidence leaf.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-teal-400">verify_merkle_inclusion_proof</code><p class="text-slate-300 text-sm">Cryptographically validates an evidence leaf against the root hash.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-indigo-300">verify_audit_signature</code><p class="text-slate-300 text-sm">Validates AWS KMS or cryptographic HMAC-SHA256 signature for audit entries.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-fuchsia-300">diff_two_decisions</code><p class="text-slate-300 text-sm">Forensic comparison excavating attribute and evidentiary discrepancies.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-purple-300">time_travel_graph_query</code><p class="text-slate-300 text-sm">Recovers past graph state as of specific audit log sequence numbers.</p></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-1"><code class="font-semibold text-blue-300">ingest_opentelemetry_trace</code><p class="text-slate-300 text-sm">Ingests OTel distributed tracing spans and binds cryptographic Merkle roots.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0E1822] border-t border-slate-800/80 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span class="font-semibold text-white">Decision Archaeology Agent</span>
+        <span>— Amazon Bedrock AgentCore • Amazon Neptune • Alexa+</span>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400">
+        Real 64-Hex SHA-256 Merkle Provenance • Streamable HTTP MCP (:8000/mcp)
+      </div>
+    </div>
+  </footer>
+  <div id="guidedDemoBar" role="dialog" aria-label="Guided demo" class="hidden fixed bottom-4 inset-x-4 z-50 mx-auto max-w-2xl rounded-xl border border-amber-500/50 bg-slate-900 shadow-2xl p-4">
+    <div class="h-1.5 rounded bg-slate-800 mb-3"><div id="demoProgress" class="h-1.5 rounded bg-amber-500" style="width:0"></div></div>
+    <div class="flex items-center justify-between"><strong id="demoStepLabel" class="font-display text-white">Step 1 of 5</strong><button id="demoExitBtn" type="button" class="text-sm text-slate-300 hover:text-white underline">Exit demo</button></div>
+    <p id="demoCaption" class="text-sm text-slate-200 my-2"></p>
+    <div class="flex gap-2"><button id="demoBackBtn" type="button" class="px-3 py-1.5 rounded border border-slate-600 text-slate-200 disabled:opacity-40">Back</button><button id="demoNextBtn" type="button" class="px-3 py-1.5 rounded bg-amber-500 text-slate-950 font-semibold">Next step</button><button id="demoRestartBtn" type="button" class="px-3 py-1.5 rounded border border-slate-600 text-slate-200">Restart</button></div>
+  </div>
+  
+
+  <!-- Complete Application & Cryptographic Engine -->
+  <script src="/static/js/workbench.js"></script>
+  <script src="/static/js/features.js"></script>
+</body>
+</html>

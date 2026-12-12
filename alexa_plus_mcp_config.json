@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "2025-11-25",
+  "skillType": "ALEXA_PLUS_MCP_CONNECTOR_AND_WEB_SIMULATION",
+  "modeNote": "This configuration defines both (1) the MCP 2025-11-25 tool bindings for an Alexa+ Agent Skill and (2) the utterance-to-tool mapping used by the declared Simulated Alexa+ Web App Experience in index.html.",
+  "invocationName": "decision archaeology",
+  "mcpServer": {
+    "name": "DecisionArchaeologyAgent",
+    "protocolVersion": "2025-11-25",
+    "transport": "streamable-http",
+    "localEndpoint": "http://localhost:8000/mcp",
+    "agentCoreRuntimeEndpointTemplate": "https://bedrock-agentcore.${AWS_REGION}.amazonaws.com/runtimes/${AGENTCORE_ARN}/invocations?qualifier=DEFAULT",
+    "headers": {
+      "Accept": "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2025-11-25"
+    }
+  },
+  "toolMappings": [
+    {
+      "intent": "ExplainDecisionLineageIntent",
+      "sampleUtterances": [
+        "Alexa, why did you freeze the Acme credit line?",
+        "Alexa, why did SEPA payments failover to Frankfurt?",
+        "Alexa, explain decision {decision_id}"
+      ],
+      "mcpTool": "handle_alexa_plus_intent",
+      "downstreamGraphTools": ["trace_decision_lineage"]
+    },
+    {
+      "intent": "VerifyDecisionTamperIntent",
+      "sampleUtterances": [
+        "Alexa, verify if decision {decision_id} was tampered with",
+        "Alexa, check the SHA-256 hash on Acme credit freeze"
+      ],
+      "mcpTool": "handle_alexa_plus_intent",
+      "downstreamGraphTools": ["trace_decision_lineage", "verify_decision_compliance"]
+    },
+    {
+      "intent": "CounterfactualSimulationIntent",
+      "sampleUtterances": [
+        "Alexa, what if the DTI policy threshold is raised to 0.82?",
+        "Alexa, what happens if Experian stream is revoked?"
+      ],
+      "mcpTool": "handle_alexa_plus_intent",
+      "downstreamGraphTools": ["analyze_counterfactual_impact"]
+    }
+  ]
+}

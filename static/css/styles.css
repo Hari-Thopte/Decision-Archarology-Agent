@@ -1,0 +1,241 @@
+    :root {
+      --bg: #f1fbfa;
+      --bg2: #e3f4f3;
+      --ink: #0e3a3d;
+      --mid: #5d8284;
+      --faint: #9dbcbc;
+      --line: #d3e8e7;
+      --coral: #ff5a3c;
+      --teal: #0f9d8a;
+      --aqua: #46c9bf;
+      --card: rgba(255, 255, 255, 0.78);
+    }
+    body {
+      background: radial-gradient(90% 80% at 50% 42%, #fafefd 0%, var(--bg) 55%, var(--bg2) 100%) fixed !important;
+      color: var(--ink) !important;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(70, 201, 191, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(70, 201, 191, 0.12) 1px, transparent 1px) !important;
+      background-size: 32px 32px;
+    }
+    .glow-amber {
+      box-shadow: 0 0 35px -5px rgba(255, 90, 60, 0.25) !important;
+    }
+    .glow-cyan {
+      box-shadow: 0 0 35px -5px rgba(70, 201, 191, 0.22) !important;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #eef7f6;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c2dedd;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #9dbcbc;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 0.35; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.4s infinite ease-in-out;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      background: radial-gradient(90% 80% at 50% 42%, #fafefd 0%, var(--bg) 55%, var(--bg2) 100%) fixed !important;
+      color: var(--ink) !important;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Inter', sans-serif !important;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+      color: var(--ink) !important;
+    }
+    .uppercase { letter-spacing: 0.12em; }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    }
+    code, pre, pre.font-mono, textarea.font-mono, input.font-mono, .font-mono.break-all, .font-mono.whitespace-pre, .font-mono.whitespace-pre-wrap, #storedDecisionHashText, #recomputedDecisionHashText, #heroMerkleBox, #tamperDiffBox, #heroRpcRequestBox, #inspectorEdgesList {
+      font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    }
+    code {
+      font-size: 0.85em;
+      background: rgba(70, 201, 191, 0.12) !important;
+      color: var(--ink) !important;
+      border: 1px solid var(--line);
+      padding: 0.08em 0.4em;
+      border-radius: 3px;
+    }
+    .text-xs { font-size: 12.5px; line-height: 1.5; }
+    .rounded-2xl { border-radius: 12px; }
+    .rounded-xl { border-radius: 8px; }
+    .rounded-lg { border-radius: 4px; }
+    
+    header {
+      background: rgba(255, 255, 255, 0.86) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border-bottom: 1px solid var(--line) !important;
+    }
+    .bg-\[\#0E1822\] {
+      background: transparent !important;
+    }
+    .bg-\[\#162636\] {
+      background: var(--card) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      border-color: var(--line) !important;
+      box-shadow: 0 4px 24px rgba(40, 110, 110, 0.06) !important;
+    }
+    .bg-slate-900, .bg-slate-900\/70, .bg-slate-900\/80, .bg-slate-900\/90, .bg-slate-900\/95 {
+      background: rgba(243, 251, 250, 0.92) !important;
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+    }
+    .bg-slate-950, .bg-slate-950\/60, .bg-slate-950\/80, .bg-slate-950\/85, .bg-slate-950\/90 {
+      background: rgba(235, 247, 246, 0.95) !important;
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+    }
+    .text-white {
+      color: var(--ink) !important;
+    }
+    .text-slate-100, .text-slate-200, .text-slate-300 {
+      color: #174244 !important;
+    }
+    .text-slate-400 {
+      color: var(--mid) !important;
+    }
+    .text-slate-500 {
+      color: var(--faint) !important;
+    }
+    .border-slate-800, .border-slate-800\/80, .border-slate-800\/90, .border-slate-700, .border-slate-700\/80 {
+      border-color: var(--line) !important;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      background: #ffffff !important;
+      color: var(--ink) !important;
+      border: 1px solid var(--line) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--coral) !important;
+      outline: none !important;
+      box-shadow: 0 0 0 2px rgba(255, 90, 60, 0.18) !important;
+    }
+    button.bg-amber-500, a.bg-amber-500, .bg-amber-500 {
+      background-color: var(--coral) !important;
+      color: #ffffff !important;
+    }
+    button.bg-amber-500:hover, a.bg-amber-500:hover {
+      background-color: #e04529 !important;
+    }
+    .text-amber-400, .text-amber-300 {
+      color: var(--coral) !important;
+    }
+    .border-amber-500\/30, .border-amber-500\/40 {
+      border-color: rgba(255, 90, 60, 0.35) !important;
+    }
+    .bg-amber-500\/10, .bg-amber-500\/15, .bg-amber-500\/20 {
+      background-color: rgba(255, 90, 60, 0.1) !important;
+      color: var(--coral) !important;
+    }
+    .text-cyan-400, .text-cyan-300, .text-cyan-200 {
+      color: var(--teal) !important;
+    }
+    .bg-cyan-400 {
+      background-color: var(--teal) !important;
+      color: #ffffff !important;
+    }
+    .border-cyan-500\/30, .border-cyan-500\/40 {
+      border-color: rgba(15, 157, 138, 0.35) !important;
+    }
+    .text-emerald-400, .text-emerald-300 {
+      color: var(--teal) !important;
+    }
+    .bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-500\/25, .bg-emerald-950\/30 {
+      background-color: rgba(15, 157, 138, 0.1) !important;
+      color: var(--teal) !important;
+    }
+    .border-emerald-500\/30, .border-emerald-500\/40 {
+      border-color: rgba(15, 157, 138, 0.35) !important;
+    }
+    .text-rose-400, .text-rose-300, .text-rose-200 {
+      color: var(--coral) !important;
+    }
+    .bg-rose-500\/10, .bg-rose-500\/15, .bg-rose-500\/20, .bg-rose-950\/40 {
+      background-color: rgba(255, 90, 60, 0.1) !important;
+      color: var(--coral) !important;
+    }
+    .border-rose-500\/30, .border-rose-500\/40 {
+      border-color: rgba(255, 90, 60, 0.35) !important;
+    }
+    pre {
+      background: rgba(240, 250, 249, 0.85) !important;
+      color: var(--ink) !important;
+      border: 1px solid var(--line) !important;
+    }
+    #graphStage {
+      background: #f7fdfc !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 8px;
+    }
+    #graphTooltip {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      max-width: 240px;
+      background: #ffffff !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--ink) !important;
+      box-shadow: 0 4px 20px rgba(40, 110, 110, 0.12) !important;
+    }
+    #neptuneGraphSvg {
+      touch-action: none;
+      background: transparent !important;
+    }
+    .edge-label {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .edge-label.on {
+      opacity: 1;
+    }
+    :focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+    table th {
+      background: rgba(240, 250, 249, 0.95) !important;
+      color: var(--mid) !important;
+      border-color: var(--line) !important;
+    }
+    table td {
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+    }
+    table tr:hover {
+      background: rgba(245, 252, 251, 0.8) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }

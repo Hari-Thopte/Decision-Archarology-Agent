@@ -1,0 +1,524 @@
+[
+  {
+    "decision": {
+      "id": "DEC-SLK-CPRODOPS-173314000000",
+      "label": "Decision",
+      "title": "Slack #C-PROD-OPS: Approved emergency rate-limit raise to 5000 rps for checkout API",
+      "outcome": "SLACK_THREAD_APPROVED",
+      "risk_tier": "MEDIUM",
+      "confidence": 0.91,
+      "observed_metric": 0.8,
+      "timestamp": "2026-12-05T10:36:56Z",
+      "slack_channel": "C-PROD-OPS",
+      "slack_thread_ts": "1733140000.000100",
+      "message_count": 1
+    },
+    "agent_run": {
+      "id": "AR-DEC_SLK_CPRODOPS_173314000000",
+      "label": "AgentRun",
+      "agent_id": "slack-@U_ONCALL",
+      "model": "external-connector-import",
+      "session_id": "sess-import-088024",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-SLACK-OPS-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-SLACK-OPS-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": true
+    },
+    "approval": {
+      "id": "HA-DEC_SLK_CPRODOPS_173314000000",
+      "label": "HumanApproval",
+      "reviewer": "U_SRE_LEAD",
+      "status": "APPROVED",
+      "signed_at": "2026-12-05T10:36:56Z"
+    },
+    "evidence": [
+      {
+        "id": "EV-DEC_SLK_CPRODOPS_173314000000",
+        "label": "Evidence",
+        "summary": "@U_ONCALL: Approved emergency rate-limit raise to 5000 rps for checkout API",
+        "metric_score": 0.8,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-SLACK-THREADS"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-SLACK-THREADS",
+        "label": "DataSource",
+        "provider": "Slack Channel #C-PROD-OPS",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "A-1",
+      "label": "Decision",
+      "entity_name": "Decision Alpha One",
+      "title": "Decision Alpha One",
+      "outcome": "APPROVED",
+      "risk_tier": "HIGH",
+      "confidence": 0.95,
+      "timestamp": "2026-12-05T15:57:21Z"
+    },
+    "agent_run": {
+      "id": "AR-A_1",
+      "label": "AgentRun",
+      "agent_id": "agent-a",
+      "model": "model-a",
+      "session_id": "sess-a_1",
+      "latency_ms": 480
+    },
+    "policy": {
+      "id": "POL-1",
+      "label": "PolicyRule",
+      "name": "POL-1",
+      "version": "v1.0.0",
+      "framework": "Operational Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": false
+    },
+    "approval": null,
+    "evidence": [
+      {
+        "id": "EV-A_1",
+        "label": "Evidence",
+        "summary": "Alpha evidence",
+        "metric_score": 0.8,
+        "causal_weight": 1.0,
+        "freshness_sec": 5,
+        "source_id": "DS-A"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-A",
+        "label": "DataSource",
+        "provider": "DS-A",
+        "sla_ttl_sec": 120,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "B-1",
+      "label": "Decision",
+      "entity_name": "Decision Beta One",
+      "title": "Decision Beta One",
+      "outcome": "REJECTED",
+      "risk_tier": "HIGH",
+      "confidence": 0.95,
+      "timestamp": "2026-12-05T15:57:21Z"
+    },
+    "agent_run": {
+      "id": "AR-B_1",
+      "label": "AgentRun",
+      "agent_id": "agent-b",
+      "model": "model-b",
+      "session_id": "sess-b_1",
+      "latency_ms": 480
+    },
+    "policy": {
+      "id": "POL-1",
+      "label": "PolicyRule",
+      "name": "POL-1",
+      "version": "v1.0.0",
+      "framework": "Operational Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": false
+    },
+    "approval": null,
+    "evidence": [
+      {
+        "id": "EV-B_1",
+        "label": "Evidence",
+        "summary": "Beta evidence",
+        "metric_score": 0.3,
+        "causal_weight": 1.0,
+        "freshness_sec": 5,
+        "source_id": "DS-B"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-B",
+        "label": "DataSource",
+        "provider": "DS-B",
+        "sla_ttl_sec": 120,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-OTEL-770",
+      "label": "Decision",
+      "entity_name": "OTel Automated SRE Shift",
+      "title": "OTel Automated SRE Shift",
+      "outcome": "ROUTE53_FAILOVER",
+      "risk_tier": "HIGH",
+      "confidence": 0.95,
+      "timestamp": "2026-12-05T15:57:21Z"
+    },
+    "agent_run": {
+      "id": "AR-DEC_OTEL_770",
+      "label": "AgentRun",
+      "agent_id": "agent-sre-autopilot",
+      "model": "anthropic.claude-3-7-sonnet-20250219-v1:0",
+      "session_id": "sess-dec_otel_770",
+      "latency_ms": 480
+    },
+    "policy": {
+      "id": "POL-OTEL-SRE",
+      "label": "PolicyRule",
+      "name": "POL-OTEL-SRE",
+      "version": "v1.0.0",
+      "framework": "Operational Governance",
+      "threshold": 0.8,
+      "mandatory_hitl": false
+    },
+    "approval": null,
+    "evidence": [
+      {
+        "id": "EV-DEC_OTEL_770",
+        "label": "Evidence",
+        "summary": "Latency spike 480ms on us-east-1",
+        "metric_score": 0.92,
+        "causal_weight": 1.0,
+        "freshness_sec": 5,
+        "source_id": "DS-OTEL-COLLECTOR"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-OTEL-COLLECTOR",
+        "label": "DataSource",
+        "provider": "DS-OTEL-COLLECTOR",
+        "sla_ttl_sec": 120,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-GH-ACME-EDGE-PR-42",
+      "label": "Decision",
+      "title": "GitHub PR #42: Enable strict TLS 1.3 cipher suite",
+      "outcome": "PR_MERGED_APPROVED",
+      "risk_tier": "HIGH",
+      "confidence": 0.95,
+      "observed_metric": 0.84,
+      "timestamp": "2026-12-05T15:57:21Z",
+      "source_url": "https://github.com/acme/edge/pull/42",
+      "github_repo": "acme/edge",
+      "github_number": 42,
+      "github_labels": [
+        "security"
+      ]
+    },
+    "agent_run": {
+      "id": "AR-DEC_GH_ACME_EDGE_PR_42",
+      "label": "AgentRun",
+      "agent_id": "github-@devops-bot",
+      "model": "external-connector-import",
+      "session_id": "sess-import-b2596f",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-GH-CHANGE-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-GH-CHANGE-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": true
+    },
+    "approval": {
+      "id": "HA-DEC_GH_ACME_EDGE_PR_42",
+      "label": "HumanApproval",
+      "reviewer": "sec-lead",
+      "status": "APPROVED",
+      "signed_at": "2026-12-05T15:57:21Z"
+    },
+    "evidence": [
+      {
+        "id": "EV-DEC_GH_ACME_EDGE_PR_42",
+        "label": "Evidence",
+        "summary": "[acme/edge#42 by @devops-bot] Enable strict TLS 1.3 cipher suite: Security review passed.",
+        "metric_score": 0.84,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-GITHUB-PRS"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-GITHUB-PRS",
+        "label": "DataSource",
+        "provider": "GitHub REST API (acme/edge)",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-LIN-ENG-404",
+      "label": "Decision",
+      "title": "Linear ENG-404: Approve zero-downtime DB migration",
+      "outcome": "LINEAR_DONE",
+      "risk_tier": "HIGH",
+      "confidence": 0.92,
+      "observed_metric": 0.85,
+      "timestamp": "2026-12-05T15:57:21Z",
+      "source_url": "https://linear.app/issue/ENG-404",
+      "linear_identifier": "ENG-404",
+      "linear_priority": "High",
+      "linear_state": "DONE"
+    },
+    "agent_run": {
+      "id": "AR-DEC_LIN_ENG_404",
+      "label": "AgentRun",
+      "agent_id": "linear-db-lead",
+      "model": "external-connector-import",
+      "session_id": "sess-import-7dd45a",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-LINEAR-ENG-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-LINEAR-ENG-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": true
+    },
+    "approval": {
+      "id": "HA-DEC_LIN_ENG_404",
+      "label": "HumanApproval",
+      "reviewer": "sre@acme.example",
+      "status": "APPROVED",
+      "signed_at": "2026-12-05T15:57:21Z"
+    },
+    "evidence": [
+      {
+        "id": "EV-DEC_LIN_ENG_404",
+        "label": "Evidence",
+        "summary": "[ENG-404 | High] Approve zero-downtime DB migration: Shadow traffic verified for 48h",
+        "metric_score": 0.85,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-LINEAR-ISSUES"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-LINEAR-ISSUES",
+        "label": "DataSource",
+        "provider": "Linear GraphQL API",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-JIRA-CAB-901",
+      "label": "Decision",
+      "title": "Jira CAB-901: Production WAF rate limit bump",
+      "outcome": "JIRA_APPROVED",
+      "risk_tier": "HIGH",
+      "confidence": 0.93,
+      "observed_metric": 0.83,
+      "timestamp": "2026-12-05T15:57:21Z",
+      "source_url": "https://jira.example/browse/CAB-901",
+      "jira_key": "CAB-901",
+      "jira_priority": "High",
+      "jira_status": "APPROVED"
+    },
+    "agent_run": {
+      "id": "AR-DEC_JIRA_CAB_901",
+      "label": "AgentRun",
+      "agent_id": "jira-net-eng",
+      "model": "external-connector-import",
+      "session_id": "sess-import-a708b8",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-JIRA-CAB-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-JIRA-CAB-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": true
+    },
+    "approval": {
+      "id": "HA-DEC_JIRA_CAB_901",
+      "label": "HumanApproval",
+      "reviewer": "sec-ops",
+      "status": "APPROVED",
+      "signed_at": "2026-12-05T15:57:21Z"
+    },
+    "evidence": [
+      {
+        "id": "EV-DEC_JIRA_CAB_901",
+        "label": "Evidence",
+        "summary": "[CAB-901 | High] Production WAF rate limit bump: CAB approved emergency bump",
+        "metric_score": 0.83,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-JIRA-ISSUES"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-JIRA-ISSUES",
+        "label": "DataSource",
+        "provider": "Atlassian Jira REST API",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-NOTION-ADR2026009",
+      "label": "Decision",
+      "title": "Notion ADR: Adopt SHA-256 Merkle Provenance for AI Agents",
+      "outcome": "NOTION_ACCEPTED",
+      "risk_tier": "MEDIUM",
+      "confidence": 0.9,
+      "observed_metric": 0.79,
+      "timestamp": "2026-12-05T15:57:21Z",
+      "source_url": "https://www.notion.so/adr2026009",
+      "notion_page_id": "adr-2026-009",
+      "notion_status": "ACCEPTED"
+    },
+    "agent_run": {
+      "id": "AR-DEC_NOTION_ADR2026009",
+      "label": "AgentRun",
+      "agent_id": "notion-adr-connector",
+      "model": "external-connector-import",
+      "session_id": "sess-import-88b588",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-NOTION-ADR-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-NOTION-ADR-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": true
+    },
+    "approval": {
+      "id": "HA-DEC_NOTION_ADR2026009",
+      "label": "HumanApproval",
+      "reviewer": "principal-arch",
+      "status": "APPROVED",
+      "signed_at": "2026-12-05T15:57:21Z"
+    },
+    "evidence": [
+      {
+        "id": "EV-DEC_NOTION_ADR2026009",
+        "label": "Evidence",
+        "summary": "All autonomous decisions must anchor evidence digests.",
+        "metric_score": 0.79,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-NOTION-PAGES"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-NOTION-PAGES",
+        "label": "DataSource",
+        "provider": "Notion Pages API",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
+      "id": "DEC-LIN-ENG-999",
+      "label": "Decision",
+      "title": "Linear ENG-999: Enable regional rate limiter",
+      "outcome": "LINEAR_DONE",
+      "risk_tier": "HIGH",
+      "confidence": 0.85,
+      "observed_metric": 0.85,
+      "timestamp": "2026-12-05T15:57:23Z",
+      "source_url": "https://linear.app/issue/ENG-999",
+      "linear_identifier": "ENG-999",
+      "linear_priority": "High",
+      "linear_state": "DONE"
+    },
+    "agent_run": {
+      "id": "AR-DEC_LIN_ENG_999",
+      "label": "AgentRun",
+      "agent_id": "linear-sre-bot",
+      "model": "external-connector-import",
+      "session_id": "sess-import-63969d",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-LINEAR-ENG-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-LINEAR-ENG-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": false
+    },
+    "approval": null,
+    "evidence": [
+      {
+        "id": "EV-DEC_LIN_ENG_999",
+        "label": "Evidence",
+        "summary": "[ENG-999 | High] Enable regional rate limiter: Protect checkout service",
+        "metric_score": 0.85,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-LINEAR-ISSUES"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-LINEAR-ISSUES",
+        "label": "DataSource",
+        "provider": "Linear GraphQL API",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  }
+]

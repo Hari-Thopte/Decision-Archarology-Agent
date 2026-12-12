@@ -1,0 +1,14 @@
+[
+  {
+    "rule_id": "CUSTOM-CONF-97",
+    "name": "Strict 97% Confidence Requirement",
+    "kind": "custom",
+    "target_type": "Decision",
+    "field": "confidence",
+    "operator": ">=",
+    "threshold_value": "0.97",
+    "severity": "HIGH",
+    "description": "Require Decision.confidence >= 0.97",
+    "remediation": "Adjust Decision.confidence to satisfy >= 0.97."
+  }
+]
