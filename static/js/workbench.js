@@ -397,10 +397,11 @@
             body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })
           });
           liveHttpMcpConnected = true;
-          dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
           const gMode = healthData.graph_mode === "LIVE_AWS_NEPTUNE" ? "Live Neptune" : "In-Memory Graph";
-          text.textContent = "Live HTTP MCP (2025-11-25)";
-          document.getElementById("mcpConnectStatusBtn").title = `Connected to Live HTTP MCP (2025-11-25) • Engine: ${gMode} • http://localhost:8000/mcp`;
+          if (text) text.textContent = "Live HTTP MCP (2025-11-25)";
+          const statusBtn = document.getElementById("mcpConnectStatusBtn");
+          if (statusBtn) statusBtn.title = `Connected to Live HTTP MCP (2025-11-25) • Engine: ${gMode} • http://localhost:8000/mcp`;
           footerEngine.textContent = `Engine: Live MCP 2025-11-25 (${gMode})`;
           return true;
         }
@@ -408,9 +409,10 @@
         // Running inside isolated preview iframe without localhost:8000 daemon
       }
       liveHttpMcpConnected = false;
-      dot.className = "w-2 h-2 rounded-full bg-amber-400";
-      text.textContent = "In-Browser MCP Engine";
-      document.getElementById("mcpConnectStatusBtn").title = "In-Browser MCP Engine (Run python mcp_server.py for Live HTTP on :8000/mcp)";
+      if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400";
+      if (text) text.textContent = "In-Browser MCP Engine";
+      const statusBtn = document.getElementById("mcpConnectStatusBtn");
+      if (statusBtn) statusBtn.title = "In-Browser MCP Engine (Run python mcp_server.py for Live HTTP on :8000/mcp)";
       footerEngine.textContent = "Engine: In-Browser Cypher + SHA-256 Engine";
       return false;
     }
@@ -955,13 +957,16 @@ ${JSON.stringify(visibleNodes.map((n) => ({ id: n.id, label: n.label, hop: n.hop
     window.addEventListener("DOMContentLoaded", async () => {
       await probeMcpServer();
 
-      document.getElementById("mcpConnectStatusBtn").addEventListener("click", async () => {
-        const ok = await probeMcpServer();
-        showToast(
-          ok ? "Connected to live FastMCP HTTP server (:8000/mcp)!" : "Using in-browser MCP engine (run python mcp_server.py for live HTTP)",
-          ok ? "emerald" : "amber"
-        );
-      });
+      const mcpStatusBtn = document.getElementById("mcpConnectStatusBtn");
+      if (mcpStatusBtn) {
+        mcpStatusBtn.addEventListener("click", async () => {
+          const ok = await probeMcpServer();
+          showToast(
+            ok ? "Connected to live FastMCP HTTP server (:8000/mcp)!" : "Using in-browser MCP engine (run python mcp_server.py for live HTTP)",
+            ok ? "emerald" : "amber"
+          );
+        });
+      }
       document.getElementById("reconnectMcpBtn").addEventListener("click", async () => {
         const ok = await probeMcpServer();
         showToast(ok ? "MCP HTTP Endpoint reachable (200 OK)" : "Localhost:8000 not running; using embedded MCP engine", ok ? "emerald" : "amber");
