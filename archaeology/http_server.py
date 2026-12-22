@@ -202,6 +202,20 @@ class SpecCompliantMCP2025Handler(BaseHTTPRequestHandler):
                 self.wfile.write(b"graph.html not found.")
             return
 
+        if clean_path in ("", "/", "/landing", "/landing.html"):
+            landing_html_path = PROJECT_ROOT / "landing.html"
+            if landing_html_path.exists():
+                self.send_response(200)
+                self._send_cors_headers("text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(landing_html_path.read_bytes())
+            else:
+                self.send_response(404)
+                self._send_cors_headers("text/plain")
+                self.end_headers()
+                self.wfile.write(b"landing.html not found.")
+            return
+
         html_path = PROJECT_ROOT / "index.html"
         if html_path.exists():
             self.send_response(200)
