@@ -4,29 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Decision Graph Browser — Decision Archaeology Agent</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-alt: #162032;
-      --border: #334155;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --teal: #14b8a6;
-      --rose: #f43f5e;
-      --violet: #a78bfa;
-      --sky: #38bdf8;
+      --bg: #f1fbfa;
+      --bg2: #e3f4f3;
+      --panel: rgba(255, 255, 255, 0.84);
+      --panel-alt: rgba(247, 252, 251, 0.92);
+      --surface: #ffffff;
+      --border: #d3e8e7;
+      --ink: #0e3a3d;
+      --muted: #5d8284;
+      --accent: #ff5a3c;
+      --teal: #0f9d8a;
+      --aqua: #46c9bf;
+      --rose: #d9381e;
+      --violet: #5d8284;
+      --sky: #0284c7;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(90% 80% at 50% 42%, #fafefd 0%, var(--bg) 55%, var(--bg2) 100%) fixed;
       color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
     header {
       display: flex;
@@ -35,11 +43,13 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 20px;
-      background: var(--panel-alt);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; flex-wrap: wrap; }
-    .brand a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; flex-wrap: wrap; color: var(--ink); }
+    .brand a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); transition: all 0.15s; }
     .brand a:hover { color: var(--ink); border-color: var(--accent); }
     .auth-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
     input, select, textarea, button {
@@ -47,29 +57,31 @@
       font-size: 12px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: #0b1220;
+      background: var(--surface);
       color: var(--ink);
       padding: 6px 10px;
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
-    button { cursor: pointer; font-weight: 600; background: var(--panel); }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    button.primary:hover { filter: brightness(1.08); }
-    button.danger { border-color: rgba(244,63,94,0.5); color: #fda4af; }
+    button { cursor: pointer; font-weight: 600; background: var(--surface); transition: all 0.15s; }
+    button:hover { border-color: var(--accent); background: #fafefd; }
+    button.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.primary:hover { background: #e04529; border-color: #e04529; }
+    button.danger { border-color: rgba(217,56,30,0.4); color: #d9381e; background: rgba(255, 90, 60, 0.06); }
+    button.danger:hover { background: rgba(255, 90, 60, 0.12); border-color: #d9381e; }
     .pill {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
-      font-family: ui-monospace, monospace;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       border: 1px solid var(--border);
-      background: #0b1220;
+      background: var(--surface);
+      color: var(--ink);
     }
-    .pill.ok { color: var(--teal); border-color: rgba(20,184,166,0.4); }
-    .pill.warn { color: var(--accent); border-color: rgba(245,158,11,0.4); }
-    .pill.bad { color: var(--rose); border-color: rgba(244,63,94,0.4); }
-    .pill.info { color: var(--sky); border-color: rgba(56,189,248,0.4); }
+    .pill.ok { color: var(--teal); border-color: rgba(15,157,138,0.4); background: rgba(15,157,138,0.08); }
+    .pill.warn { color: #e04529; border-color: rgba(255,90,60,0.4); background: rgba(255,90,60,0.08); }
+    .pill.bad { color: var(--rose); border-color: rgba(217,56,30,0.45); background: rgba(217,56,30,0.08); }
+    .pill.info { color: var(--sky); border-color: rgba(2,132,199,0.35); background: rgba(2,132,199,0.08); }
 
     main {
       flex: 1;
@@ -84,9 +96,9 @@
       padding: 14px;
       overflow-y: auto;
     }
-    aside { border-right: 1px solid var(--border); background: var(--panel-alt); }
-    aside.inspector { border-right: none; border-left: 1px solid var(--border); background: var(--panel-alt); }
-    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; font-weight: 700; }
+    aside { border-right: 1px solid var(--border); background: var(--panel-alt); backdrop-filter: blur(10px); }
+    aside.inspector { border-right: none; border-left: 1px solid var(--border); background: var(--panel-alt); backdrop-filter: blur(10px); }
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 0 0 8px; font-weight: 700; }
     .search-row { display: flex; gap: 6px; margin-bottom: 10px; }
     .search-row input { flex: 1; min-width: 0; }
     .decision-list { display: flex; flex-direction: column; gap: 8px; }
@@ -97,10 +109,12 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel);
-      transition: border-color 0.15s;
+      box-shadow: 0 2px 10px rgba(40, 110, 110, 0.04);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .dec-card.active { border-color: var(--accent); background: #26334a; }
-    .dec-card-id { font-family: ui-monospace, monospace; font-size: 11px; color: var(--accent); font-weight: 700; }
+    .dec-card:hover { border-color: var(--aqua); }
+    .dec-card.active { border-color: var(--accent); background: rgba(255, 90, 60, 0.06); box-shadow: 0 4px 16px rgba(255, 90, 60, 0.1); }
+    .dec-card-id { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--accent); font-weight: 700; }
     .dec-card-title { font-size: 13px; font-weight: 600; margin: 3px 0; color: var(--ink); }
     .dec-card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
 
@@ -108,28 +122,35 @@
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .svg-wrap {
       min-height: 360px;
-      background: #0b1220;
+      background-color: #fafefd;
+      background-image:
+        linear-gradient(to right, rgba(70, 201, 191, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(70, 201, 191, 0.12) 1px, transparent 1px);
+      background-size: 32px 32px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(40, 110, 110, 0.06);
       position: relative;
       overflow: hidden;
     }
     svg { width: 100%; height: 360px; display: block; }
     .kv-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .kv { background: #0b1220; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
-    .kv-k { font-family: ui-monospace, monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .kv-v { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink); word-break: break-all; margin-top: 2px; }
+    .kv { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
+    .kv-k { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .kv-v { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: var(--ink); word-break: break-all; margin-top: 2px; }
 
     .import-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    textarea { width: 100%; resize: vertical; min-height: 68px; font-family: ui-monospace, monospace; font-size: 11px; }
-    .status-msg { font-size: 11px; font-family: ui-monospace, monospace; min-height: 16px; color: var(--teal); }
+    textarea { width: 100%; resize: vertical; min-height: 68px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; }
+    .status-msg { font-size: 11px; font-family: 'JetBrains Mono', ui-monospace, monospace; min-height: 16px; color: var(--teal); }
     .status-msg.err { color: var(--rose); }
 
     /* Counterfactual Visual Diff Panel */
     .cf-panel {
-      background: var(--panel-alt);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(40, 110, 110, 0.06);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -151,17 +172,17 @@
       .cf-grid { grid-template-columns: 1fr; }
     }
     .cf-col {
-      background: #0b1220;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
       font-size: 12px;
     }
-    .cf-col.flipped { border-color: var(--teal); background: rgba(20, 184, 166, 0.08); }
-    .cf-col.invalidated { border-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
-    .bar-bg { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 4px 0; }
+    .cf-col.flipped { border-color: var(--teal); background: rgba(15, 157, 138, 0.08); }
+    .cf-col.invalidated { border-color: var(--rose); background: rgba(217, 56, 30, 0.08); }
+    .bar-bg { width: 100%; height: 8px; background: #e3f4f3; border-radius: 999px; overflow: hidden; margin: 4px 0; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-    .diff-row { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 11px; padding: 4px 6px; border-radius: 4px; background: #0f172a; margin-top: 4px; }
+    .diff-row { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; padding: 4px 6px; border-radius: 4px; background: #f1fbfa; border: 1px solid var(--border); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -282,12 +303,12 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     const LABEL_COLORS = {
-      Decision: "#f59e0b",
-      AgentRun: "#a78bfa",
-      PolicyRule: "#f43f5e",
-      HumanApproval: "#38bdf8",
-      Evidence: "#14b8a6",
-      DataSource: "#cbd5e1",
+      Decision: "#ff5a3c",
+      AgentRun: "#5d8284",
+      PolicyRule: "#d9381e",
+      HumanApproval: "#0284c7",
+      Evidence: "#0f9d8a",
+      DataSource: "#46c9bf",
     };
 
     let currentDecisionId = "DEC-2026-089";
@@ -414,18 +435,18 @@
         if (!a || !b) return "";
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         return `<g>
-          <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#475569" stroke-width="1.5" />
-          <text x="${mx}" y="${my - 4}" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="monospace">${esc(e.rel)}</text>
+          <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#9dbcbc" stroke-width="1.5" />
+          <text x="${mx}" y="${my - 4}" fill="#5d8284" font-size="9" text-anchor="middle" font-family="JetBrains Mono, monospace">${esc(e.rel)}</text>
         </g>`;
       }).join("");
 
       const nodeSvg = verts.map((v) => {
         const p = pos[v.id] || { x: 410, y: 180 };
-        const color = LABEL_COLORS[v.label] || "#94a3b8";
+        const color = LABEL_COLORS[v.label] || "#5d8284";
         return `<g class="gnode" data-id="${esc(v.id)}" transform="translate(${p.x},${p.y})" style="cursor:pointer;">
-          <rect x="-76" y="-20" width="152" height="40" rx="8" fill="#1e293b" stroke="${color}" stroke-width="2" />
-          <text x="0" y="-3" fill="${color}" font-size="10" font-weight="700" text-anchor="middle" font-family="monospace">${esc(v.label)} · ${esc(v.id)}</text>
-          <text x="0" y="12" fill="#e2e8f0" font-size="10" text-anchor="middle">${esc(String(v.title || v.summary || v.name || v.provider || "").slice(0, 22))}</text>
+          <rect x="-76" y="-20" width="152" height="40" rx="8" fill="#ffffff" stroke="${color}" stroke-width="2" />
+          <text x="0" y="-3" fill="${color}" font-size="10" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">${esc(v.label)} · ${esc(v.id)}</text>
+          <text x="0" y="12" fill="#0e3a3d" font-size="10" font-weight="500" text-anchor="middle">${esc(String(v.title || v.summary || v.name || v.provider || "").slice(0, 22))}</text>
         </g>`;
       }).join("");
 
