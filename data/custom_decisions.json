@@ -62,6 +62,62 @@
   },
   {
     "decision": {
+      "id": "DEC-LIN-ENG-999",
+      "label": "Decision",
+      "title": "Linear ENG-999: Enable regional rate limiter",
+      "outcome": "LINEAR_DONE",
+      "risk_tier": "HIGH",
+      "confidence": 0.85,
+      "observed_metric": 0.85,
+      "timestamp": "2026-12-05T15:57:23Z",
+      "source_url": "https://linear.app/issue/ENG-999",
+      "linear_identifier": "ENG-999",
+      "linear_priority": "High",
+      "linear_state": "DONE"
+    },
+    "agent_run": {
+      "id": "AR-DEC_LIN_ENG_999",
+      "label": "AgentRun",
+      "agent_id": "linear-sre-bot",
+      "model": "external-connector-import",
+      "session_id": "sess-import-63969d",
+      "latency_ms": 120
+    },
+    "policy": {
+      "id": "POL-LINEAR-ENG-01",
+      "label": "PolicyRule",
+      "name": "Imported Governance Policy (POL-LINEAR-ENG-01)",
+      "version": "v1.0.0",
+      "framework": "Change & Collaboration Governance",
+      "threshold": 0.7,
+      "mandatory_hitl": false
+    },
+    "approval": null,
+    "evidence": [
+      {
+        "id": "EV-DEC_LIN_ENG_999",
+        "label": "Evidence",
+        "summary": "[ENG-999 | High] Enable regional rate limiter: Protect checkout service",
+        "metric_score": 0.85,
+        "causal_weight": 1.0,
+        "freshness_sec": 15,
+        "source_id": "DS-LINEAR-ISSUES"
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-LINEAR-ISSUES",
+        "label": "DataSource",
+        "provider": "Linear GraphQL API",
+        "sla_ttl_sec": 300,
+        "trust_weight": 1.0,
+        "region": "us-west-2",
+        "status": "VERIFIED"
+      }
+    ]
+  },
+  {
+    "decision": {
       "id": "A-1",
       "label": "Decision",
       "entity_name": "Decision Alpha One",
@@ -69,7 +125,7 @@
       "outcome": "APPROVED",
       "risk_tier": "HIGH",
       "confidence": 0.95,
-      "timestamp": "2026-12-05T15:57:21Z"
+      "timestamp": "2026-12-22T12:52:25Z"
     },
     "agent_run": {
       "id": "AR-A_1",
@@ -121,7 +177,7 @@
       "outcome": "REJECTED",
       "risk_tier": "HIGH",
       "confidence": 0.95,
-      "timestamp": "2026-12-05T15:57:21Z"
+      "timestamp": "2026-12-22T12:52:25Z"
     },
     "agent_run": {
       "id": "AR-B_1",
@@ -173,7 +229,7 @@
       "outcome": "ROUTE53_FAILOVER",
       "risk_tier": "HIGH",
       "confidence": 0.95,
-      "timestamp": "2026-12-05T15:57:21Z"
+      "timestamp": "2026-12-22T12:52:25Z"
     },
     "agent_run": {
       "id": "AR-DEC_OTEL_770",
@@ -225,7 +281,7 @@
       "risk_tier": "HIGH",
       "confidence": 0.95,
       "observed_metric": 0.84,
-      "timestamp": "2026-12-05T15:57:21Z",
+      "timestamp": "2026-12-22T12:52:25Z",
       "source_url": "https://github.com/acme/edge/pull/42",
       "github_repo": "acme/edge",
       "github_number": 42,
@@ -238,7 +294,7 @@
       "label": "AgentRun",
       "agent_id": "github-@devops-bot",
       "model": "external-connector-import",
-      "session_id": "sess-import-b2596f",
+      "session_id": "sess-import-cd66ee",
       "latency_ms": 120
     },
     "policy": {
@@ -255,7 +311,7 @@
       "label": "HumanApproval",
       "reviewer": "sec-lead",
       "status": "APPROVED",
-      "signed_at": "2026-12-05T15:57:21Z"
+      "signed_at": "2026-12-22T12:52:25Z"
     },
     "evidence": [
       {
@@ -289,7 +345,7 @@
       "risk_tier": "HIGH",
       "confidence": 0.92,
       "observed_metric": 0.85,
-      "timestamp": "2026-12-05T15:57:21Z",
+      "timestamp": "2026-12-22T12:52:25Z",
       "source_url": "https://linear.app/issue/ENG-404",
       "linear_identifier": "ENG-404",
       "linear_priority": "High",
@@ -300,7 +356,7 @@
       "label": "AgentRun",
       "agent_id": "linear-db-lead",
       "model": "external-connector-import",
-      "session_id": "sess-import-7dd45a",
+      "session_id": "sess-import-bac555",
       "latency_ms": 120
     },
     "policy": {
@@ -317,7 +373,7 @@
       "label": "HumanApproval",
       "reviewer": "sre@acme.example",
       "status": "APPROVED",
-      "signed_at": "2026-12-05T15:57:21Z"
+      "signed_at": "2026-12-22T12:52:25Z"
     },
     "evidence": [
       {
@@ -351,7 +407,7 @@
       "risk_tier": "HIGH",
       "confidence": 0.93,
       "observed_metric": 0.83,
-      "timestamp": "2026-12-05T15:57:21Z",
+      "timestamp": "2026-12-22T12:52:25Z",
       "source_url": "https://jira.example/browse/CAB-901",
       "jira_key": "CAB-901",
       "jira_priority": "High",
@@ -362,7 +418,7 @@
       "label": "AgentRun",
       "agent_id": "jira-net-eng",
       "model": "external-connector-import",
-      "session_id": "sess-import-a708b8",
+      "session_id": "sess-import-01dc03",
       "latency_ms": 120
     },
     "policy": {
@@ -379,7 +435,7 @@
       "label": "HumanApproval",
       "reviewer": "sec-ops",
       "status": "APPROVED",
-      "signed_at": "2026-12-05T15:57:21Z"
+      "signed_at": "2026-12-22T12:52:25Z"
     },
     "evidence": [
       {
@@ -413,7 +469,7 @@
       "risk_tier": "MEDIUM",
       "confidence": 0.9,
       "observed_metric": 0.79,
-      "timestamp": "2026-12-05T15:57:21Z",
+      "timestamp": "2026-12-22T12:52:25Z",
       "source_url": "https://www.notion.so/adr2026009",
       "notion_page_id": "adr-2026-009",
       "notion_status": "ACCEPTED"
@@ -423,7 +479,7 @@
       "label": "AgentRun",
       "agent_id": "notion-adr-connector",
       "model": "external-connector-import",
-      "session_id": "sess-import-88b588",
+      "session_id": "sess-import-c0f2d4",
       "latency_ms": 120
     },
     "policy": {
@@ -440,7 +496,7 @@
       "label": "HumanApproval",
       "reviewer": "principal-arch",
       "status": "APPROVED",
-      "signed_at": "2026-12-05T15:57:21Z"
+      "signed_at": "2026-12-22T12:52:25Z"
     },
     "evidence": [
       {
@@ -458,62 +514,6 @@
         "id": "DS-NOTION-PAGES",
         "label": "DataSource",
         "provider": "Notion Pages API",
-        "sla_ttl_sec": 300,
-        "trust_weight": 1.0,
-        "region": "us-west-2",
-        "status": "VERIFIED"
-      }
-    ]
-  },
-  {
-    "decision": {
-      "id": "DEC-LIN-ENG-999",
-      "label": "Decision",
-      "title": "Linear ENG-999: Enable regional rate limiter",
-      "outcome": "LINEAR_DONE",
-      "risk_tier": "HIGH",
-      "confidence": 0.85,
-      "observed_metric": 0.85,
-      "timestamp": "2026-12-05T15:57:23Z",
-      "source_url": "https://linear.app/issue/ENG-999",
-      "linear_identifier": "ENG-999",
-      "linear_priority": "High",
-      "linear_state": "DONE"
-    },
-    "agent_run": {
-      "id": "AR-DEC_LIN_ENG_999",
-      "label": "AgentRun",
-      "agent_id": "linear-sre-bot",
-      "model": "external-connector-import",
-      "session_id": "sess-import-63969d",
-      "latency_ms": 120
-    },
-    "policy": {
-      "id": "POL-LINEAR-ENG-01",
-      "label": "PolicyRule",
-      "name": "Imported Governance Policy (POL-LINEAR-ENG-01)",
-      "version": "v1.0.0",
-      "framework": "Change & Collaboration Governance",
-      "threshold": 0.7,
-      "mandatory_hitl": false
-    },
-    "approval": null,
-    "evidence": [
-      {
-        "id": "EV-DEC_LIN_ENG_999",
-        "label": "Evidence",
-        "summary": "[ENG-999 | High] Enable regional rate limiter: Protect checkout service",
-        "metric_score": 0.85,
-        "causal_weight": 1.0,
-        "freshness_sec": 15,
-        "source_id": "DS-LINEAR-ISSUES"
-      }
-    ],
-    "sources": [
-      {
-        "id": "DS-LINEAR-ISSUES",
-        "label": "DataSource",
-        "provider": "Linear GraphQL API",
         "sla_ttl_sec": 300,
         "trust_weight": 1.0,
         "region": "us-west-2",
