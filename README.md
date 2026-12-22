@@ -24,7 +24,7 @@ Enterprise AI agents execute high-stakes operational decisions—freezing commer
 > | Mode | Trigger / Env Vars | Knowledge Graph | Underwriting & Summary Agent | Fallback Behavior |
 > | :--- | :--- | :--- | :--- | :--- |
 > | **Offline / Local (Default)** | No `NEPTUNE_ENDPOINT`, no AWS creds | `OFFLINE_IN_MEMORY_GRAPH` (in-memory property graph + local openCypher evaluator) | `OFFLINE_DETERMINISTIC_FALLBACK` (Basel II CRE20 weighted risk formula + deterministic templates) | Zero-config, deterministic, runs 24-check `--selftest` |
-> | **Live AWS Mode** | `NEPTUNE_ENDPOINT=...` + AWS credentials (`AWS_REGION`, `AWS_ACCESS_KEY_ID` / IAM role) | `LIVE_AWS_NEPTUNE` (`boto3.client('neptunedata')` over HTTPS `:8182`) | `LIVE_AWS_BEDROCK_CONVERSE` (`claude-3-7-sonnet` -> `claude-3-5-sonnet` -> `nova-pro`) | Falls back unless `STRICT_AWS_MODE=true` is set |
+> | **Live AWS Mode** | `NEPTUNE_ENDPOINT=...` + AWS credentials (`AWS_REGION`, `AWS_ACCESS_KEY_ID` / IAM role) | `LIVE_AWS_NEPTUNE` (`boto3.client('neptunedata')` over HTTPS `:8182`) | `LIVE_AWS_BEDROCK_CONVERSE` (`claude-haiku-4-5` -> `nova-pro` -> `nova-2-lite` -> `claude-sonnet-5`) | Falls back unless `STRICT_AWS_MODE=true` is set |
 >
 > Set `STRICT_AWS_MODE=true` (and optionally `STRICT_NEPTUNE_MODE=true`) in production to fail fast instead of falling back to offline mode.
 
@@ -36,7 +36,7 @@ To ensure complete transparency for judges and reviewers, every component in thi
 | :--- | :--- | :--- | :--- |
 | **MCP Server (`mcp_server.py`)** | Runs **FastMCP** (`transport="streamable-http"`) on `:8000/mcp` implementing **MCP Spec `2025-11-25`** (`initialize`, `notifications/initialized` -> `202`, `tools/list` with JSON Schemas, `tools/call`). | When viewed inside an isolated preview iframe without `localhost:8000`, uses the embedded browser MCP engine; when `python mcp_server.py` is running locally, uses **Live HTTP MCP (`:8000/mcp`)**. | Header badge reads **`Live HTTP MCP (2025-11-25)`** when connected to `:8000/mcp`, or **`In-Browser MCP Engine`** when offline. |
 | **Knowledge Graph** | Queries **Amazon Neptune Serverless** (`db.serverless`, Engine `1.4.8.0`) over HTTPS `:8182` via `boto3.client('neptunedata').execute_open_cypher_query(...)`. | Offline mode uses an **in-memory property graph** with the exact same 14 MCP tools and a local `openCypher` pattern evaluator (`MATCH`, `WHERE`, `*1..k` path hops). | JSON field `neptune_execution.mode` reports **`LIVE_AWS_NEPTUNE`** or **`OFFLINE_IN_MEMORY_GRAPH`**. |
-| **Decision Underwriting Agent** | Calls **Amazon Bedrock Converse API** (`boto3.client('bedrock-runtime').converse(...)`), trying `us.anthropic.claude-3-7-sonnet-20250219-v1:0`, `us.anthropic.claude-3-5-sonnet-20241022-v2:0`, and `amazon.nova-pro-v1:0`. | Without AWS credentials, uses a deterministic weighted risk formula ($0.55 \cdot \text{DTI} + 0.45 \cdot \text{Util}$) and writes the same provenance subgraph. (Set `STRICT_AWS_MODE=true` to disable fallback.) | JSON field `bedrock_execution_mode` and UI badge report **`LIVE_AWS_BEDROCK_CONVERSE`** or **`OFFLINE_DETERMINISTIC_FALLBACK`**. |
+| **Decision Underwriting Agent** | Calls **Amazon Bedrock Converse API** (`boto3.client('bedrock-runtime').converse(...)`), trying `global.anthropic.claude-haiku-4-5-20251001-v1:0`, `apac.amazon.nova-pro-v1:0`, `global.amazon.nova-2-lite-v1:0`, and `in.anthropic.claude-sonnet-5`. | Without AWS credentials, uses a deterministic weighted risk formula ($0.55 \cdot \text{DTI} + 0.45 \cdot \text{Util}$) and writes the same provenance subgraph. (Set `STRICT_AWS_MODE=true` to disable fallback.) | JSON field `bedrock_execution_mode` and UI badge report **`LIVE_AWS_BEDROCK_CONVERSE`** or **`OFFLINE_DETERMINISTIC_FALLBACK`**. |
 | **Alexa+ Voice Experience** | Includes `alexa_plus_mcp_config.json` to bind an Alexa+ Agent Skill to the `/mcp` endpoint. | Uses the declared **Simulated Alexa+ Voice Experience (Web App Track)** in `index.html`, calling `handle_alexa_plus_intent` over MCP and speaking `<speak>` SSML via Web Speech TTS. | Panel header and JSON `mode` explicitly read **`SIMULATED_ALEXA_PLUS_WEB_APP`**. |
 | **SHA-256 Merkle Verification** | Computes real **64-character hexadecimal SHA-256 digests** (`hashlib.sha256` in Python and byte-identical SHA-256 in JS) over canonical JSON in all modes. | Byte-identical 64-character SHA-256 leaf and Merkle root verification with live tamper-and-fail detection. | Displays full 64-char stored vs. recomputed hashes; turns red (`✕ TAMPER DETECTED`) when evidence is edited. |
 
@@ -124,7 +124,9 @@ python mcp_server.py --selftest
 python mcp_server.py --combined-http --dev
 ```
 
-Open **`http://127.0.0.1:8000/graph`** (Graph Browser) or **`http://127.0.0.1:8000/`** (Full Workbench) and connect with token `dev-local-token` (or pass `--dev` without `--combined-http` to use FastMCP on `:8000/mcp` + UI on `:8080`).
+Open **`http://127.0.0.1:8000/`** (3D Architectural Visualizer), **`http://127.0.0.1:8000/index.html`** (Full Workbench), or **`http://127.0.0.1:8000/graph`** (Graph Browser) and connect with token `dev-local-token` (or pass `--dev` without `--combined-http` to use FastMCP on `:8000/mcp` + UI on `:8080`).
+
+A live static preview (using the embedded in-browser MCP engine) is also deployed on Vercel at **`https://decision-archaeology-agent.vercel.app/`**.
 
 For production or **Live AWS Neptune Serverless + Bedrock** setup, see [`docs/AWS_SETUP.md`](docs/AWS_SETUP.md).
 
@@ -189,7 +191,9 @@ Full details are in [`PRODUCT_FEEDBACK.md`](./PRODUCT_FEEDBACK.md). Key highligh
 
 * `mcp_server.py` — Thin CLI entrypoint (`--selftest`, `--combined-http`, or FastMCP + UI) delegating to `archaeology/`
 * `archaeology/` — Modular server package: `config.py`, `auth.py`, `crypto.py`, `graph.py`, `storage.py`, `policy.py`, `integrations.py` (GitHub, Slack, Linear, Jira, Notion), `tools/` (`core.py`, `graph_query.py`, `imports.py`, `admin.py`, `registry.py` — 36 MCP tools), `http_server.py`, and `selftest.py`
-* `index.html` & `graph.html` — Interactive Provenance Graph Workbench & Graph Browser (with Counterfactual Visual Diff, Policy Check, Portable Trace + Merkle Export, and Reset Demo)
+* `landing.html`, `index.html` & `graph.html` — 3D Architectural Provenance Visualizer (`/`), Full Workbench (`/index.html`), and Graph Browser (`/graph` with Counterfactual Visual Diff, Policy Check, Portable Trace + Merkle Export, and Reset Demo)
+* `static/` — Frontend assets (`css/styles.css`, `js/workbench.js`, `js/features.js`, `js/tailwindcss.js`, `favicon.svg`)
+* `vercel.json` & `.vercelignore` — Static Vercel deployment configuration and route rewrites
 * `tests/` — Integration & contract test suite (`python -m unittest discover -s tests`)
 * `docs/FAILURE_MODES_AND_RECOVERY.md` & `docs/ADR.md` — Operational recovery guide and Architecture Decision Records
 * `deploy_and_seed_neptune.py` — Amazon Neptune Serverless seeding script and CloudFormation generator
