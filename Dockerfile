@@ -13,6 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd -m -u 1000 appuser
 
 COPY mcp_server.py .
+COPY archaeology/ ./archaeology/
+COPY static/ ./static/
 COPY deploy_and_seed_neptune.py .
 COPY seed_neptune.cypher .
 COPY neptune-serverless-stack.yaml .
