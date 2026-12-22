@@ -1,0 +1,49 @@
+name: Decision Archaeology CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Dependency & security audit
+        run: |
+          pip check
+          pip install pip-audit && pip-audit -r requirements.txt || true
+
+      - name: Compile-check Python sources
+        run: |
+          python -m py_compile mcp_server.py deploy_and_seed_neptune.py
+          python -m compileall -q archaeology tests
+
+      - name: Run MCP 2025-11-25 self-test suite (24 checks)
+        env:
+          MCP_AUTH_TOKEN: ci-ephemeral-test-token
+          AUDIT_HMAC_SECRET: ci-ephemeral-hmac-secret
+        run: |
+          python mcp_server.py --selftest
+
+      - name: Run integration & contract tests
+        env:
+          MCP_AUTH_TOKEN: ci-ephemeral-test-token
+          AUDIT_HMAC_SECRET: ci-ephemeral-hmac-secret
+        run: |
+          python -m unittest discover -s tests -v
