@@ -1,0 +1,17 @@
+.env
+.env.example
+.git
+.github
+__pycache__
+archaeology
+data
+docs
+tests
+*.py
+*.yaml
+*.cypher
+*.bat
+requirements.txt
+Dockerfile
+alexa_plus_mcp_config.json
+PRODUCT_FEEDBACK.md
