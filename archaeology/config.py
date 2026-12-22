@@ -80,9 +80,10 @@ if _env_origins:
                 ALLOWED_ORIGINS.add(_o.strip())
 
 BEDROCK_MODEL_CANDIDATES: List[str] = [
-    os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-3-7-sonnet-20250219-v1:0"),
-    "us.anthropic.claude-3-5-sonnet-20241022-v2:0",
-    "amazon.nova-pro-v1:0",
+    os.getenv("BEDROCK_MODEL_ID", "global.anthropic.claude-haiku-4-5-20251001-v1:0"),
+    "apac.amazon.nova-pro-v1:0",
+    "global.amazon.nova-2-lite-v1:0",
+    "in.anthropic.claude-sonnet-5",
 ]
 
 MUTATING_TOOLS: Set[str] = {
